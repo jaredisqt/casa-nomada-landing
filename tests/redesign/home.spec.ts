@@ -160,7 +160,7 @@ test.describe("home: hero", () => {
     test.skip(testInfo.project.name !== "desktop");
     await page.goto("/");
     await page.waitForSelector("html[data-scroll-theme]", { state: "attached" });
-    expect(await angle(page)).toBeLessThan(-4);
+    expect(await angle(page)).toBeGreaterThan(4);
     const a0 = await rowX(page, "a");
     const b0 = await rowX(page, "b");
 

@@ -15,7 +15,7 @@ import { ShowreelDialog, openShowreel } from "@/components/motion/ShowreelDialog
 
 const TITLE = "Creatividad que transforma marcas.";
 
-/** Dos líneas centradas; "marcas." en itálica ligera y verde (como el acento de Boogie). */
+/** Dos líneas centradas; "marcas." en verde con una ruta trazada debajo (motivo nómada). */
 const TITLE_LINES: { word: string; accent?: boolean }[][] = [
   [{ word: "Creatividad" }, { word: "que" }],
   [{ word: "transforma" }, { word: "marcas.", accent: true }],
@@ -46,6 +46,9 @@ const ROW_B: GalleryCard[] = [
 ];
 
 const COPIES = [0, 1, 2];
+
+/** Giro de cada tarjeta, como fotos sueltas de una bitácora de viaje. */
+const CARD_TILT = [-2.5, 1.8, -1.2, 2.6, -2, 1.1];
 
 /* ─── Entrada (Framer Motion) ─── */
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -118,17 +121,18 @@ export default function Hero() {
             className="font-bricolage font-extrabold text-[clamp(2.75rem,7vw,7.25rem)] tracking-[-0.045em] leading-[0.92] text-[var(--text-primary)] select-none"
           >
             {TITLE_LINES.map((line, l) => (
-              <span key={l} aria-hidden="true" className="block overflow-hidden pb-[0.06em]">
+              <span key={l} aria-hidden="true" className="block overflow-hidden pb-[0.16em]">
                 {line.map(({ word, accent }, w) => {
-                  const base = accent ? 300 : 800;
+                  const base = 800;
                   return (
                     <Fragment key={word}>
                       <span
                         className={`inline-block whitespace-nowrap ${
-                          accent ? "italic font-light text-[var(--accent)]" : ""
+                          accent ? "relative text-[var(--accent)]" : ""
                         }`}
                         style={{ "--base-w": base } as CSSProperties}
                       >
+                        {accent ? <RouteMark /> : null}
                         {Array.from(word).map((char, c) => (
                           <m.span
                             key={c}
@@ -150,6 +154,8 @@ export default function Hero() {
             ))}
           </m.h1>
 
+          <TravelStamp reduce={reduce} />
+
           <m.p
             custom={0}
             variants={metaVariants}
@@ -157,7 +163,7 @@ export default function Hero() {
             animate="visible"
             className="mt-5 lg:mt-6 text-base sm:text-lg lg:text-xl text-[var(--text-secondary)] leading-relaxed max-w-2xl mx-auto"
           >
-            Una célula creativa <ClipPill reduce={reduce} /> basada en{" "}
+            Una célula creativa basada en{" "}
             <span className="text-[var(--text-primary)] font-medium">Villahermosa y Monterrey</span>,
             estructurando marcas de hospitalidad y comercio premium.
           </m.p>
@@ -208,27 +214,31 @@ export default function Hero() {
                 >
                   {COPIES.flatMap((copy) =>
                     (row === "a" ? ROW_A : ROW_B).map((card, i) => (
-                      <TiltCard
+                      <div
                         key={`${copy}-${i}`}
-                        max={8}
-                        className="relative flex-shrink-0 w-[clamp(9.5rem,17vw,16.5rem)] aspect-[4/5] rounded-[1.6rem] lg:rounded-[1.9rem] overflow-hidden bg-[var(--bg-secondary)] shadow-xl shadow-black/10"
+                        className="flex-shrink-0"
+                        style={{ rotate: `${CARD_TILT[i % CARD_TILT.length]}deg`, marginTop: i % 2 ? "1.75rem" : 0 }}
                       >
-                        <Image
-                          src={card.src}
-                          alt=""
-                          fill
-                          sizes="(max-width: 768px) 40vw, 17vw"
-                          loading={copy === 0 ? "eager" : "lazy"}
-                          className="object-cover"
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent" />
-                        <span className="absolute top-3 left-3 px-2 py-0.5 rounded-full bg-black/45 backdrop-blur-md text-[10px] font-mono text-white/90">
-                          /{String(i + 1).padStart(2, "0")}
-                        </span>
-                        <span className="absolute bottom-3 left-4 font-bricolage font-bold text-sm lg:text-base text-white tracking-tight">
-                          {card.tag}
-                        </span>
-                      </TiltCard>
+                        <TiltCard
+                          max={8}
+                          className="relative w-[clamp(9.5rem,17vw,16.5rem)] p-2 lg:p-2.5 pb-9 lg:pb-11 rounded-xl bg-[var(--bg-card,#fff)] border border-[var(--border)] shadow-xl shadow-black/10"
+                        >
+                          <div className="relative aspect-[4/5] rounded-lg overflow-hidden bg-[var(--bg-secondary)]">
+                            <Image
+                              src={card.src}
+                              alt=""
+                              fill
+                              sizes="(max-width: 768px) 40vw, 17vw"
+                              loading={copy === 0 ? "eager" : "lazy"}
+                              className="object-cover"
+                            />
+                          </div>
+                          <span className="absolute bottom-2.5 lg:bottom-3.5 inset-x-3 lg:inset-x-4 flex items-baseline justify-between gap-2 font-mono text-[10px] lg:text-[11px] uppercase tracking-[0.14em] text-[var(--text-secondary)]">
+                            <span className="truncate text-[var(--text-primary)]">{card.tag}</span>
+                            <span>N°{String(i + 1).padStart(2, "0")}</span>
+                          </span>
+                        </TiltCard>
+                      </div>
                     )),
                   )}
                 </div>
@@ -292,29 +302,66 @@ export default function Hero() {
   );
 }
 
-/**
- * Píldora de video dentro de la frase (guiño a la frase con imagen de Boogie).
- * Decorativa; con reduced motion muestra una foto fija.
- */
-function ClipPill({ reduce }: { reduce: boolean }) {
+/** Ruta punteada que se traza bajo "marcas." y termina en un punto de destino. */
+function RouteMark() {
   return (
-    <span
+    <svg
       aria-hidden="true"
-      className="relative inline-block align-middle w-[4.5rem] h-9 sm:w-24 sm:h-11 mx-1 -mt-1 rounded-full overflow-hidden border border-[var(--border)] bg-[var(--bg-secondary)] shadow-sm"
+      viewBox="0 0 300 40"
+      preserveAspectRatio="none"
+      className="hero-route absolute left-[2%] -bottom-[0.14em] w-[96%] h-[0.32em] overflow-visible pointer-events-none"
     >
-      {reduce ? (
-        <Image src="/nosotros.jpg" alt="" fill sizes="96px" className="object-cover" />
-      ) : (
-        <video
-          src="/cases/laut.mp4"
-          autoPlay
-          loop
-          muted
-          playsInline
-          className="absolute inset-0 w-full h-full object-cover"
-        />
-      )}
-    </span>
+      <path
+        pathLength={1}
+        d="M4 26 C 60 6, 110 38, 165 20 S 250 4, 286 18"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={5}
+        strokeLinecap="round"
+        vectorEffect="non-scaling-stroke"
+      />
+      <circle className="hero-route-dot" cx="286" cy="18" r="6" fill="currentColor" />
+    </svg>
+  );
+}
+
+/**
+ * Sello circular que gira junto al titular: texto en círculo y un clip en el
+ * centro. Decorativo; con reduced motion no gira y muestra una foto fija.
+ */
+function TravelStamp({ reduce }: { reduce: boolean }) {
+  return (
+    <m.div
+      aria-hidden="true"
+      initial={{ scale: 0.6, opacity: 0, rotate: -20 }}
+      animate={{ scale: 1, opacity: 1, rotate: 0 }}
+      transition={{ duration: 0.9, delay: 0.9, ease: EASE }}
+      className="hidden sm:block absolute right-[3%] lg:right-[6%] top-[-0.5rem] lg:top-0 w-24 h-24 lg:w-32 lg:h-32 pointer-events-none"
+    >
+      <svg viewBox="0 0 120 120" className="hero-stamp-ring absolute inset-0 w-full h-full text-[var(--text-primary)]">
+        <defs>
+          <path id="hero-stamp-circle" d="M60,60 m-47,0 a47,47 0 1,1 94,0 a47,47 0 1,1 -94,0" />
+        </defs>
+        <circle cx="60" cy="60" r="58" fill="none" stroke="currentColor" strokeOpacity="0.18" />
+        <text className="font-mono" fontSize="9.5" letterSpacing="3.2" fill="currentColor">
+          <textPath href="#hero-stamp-circle">CASA NÓMADA · CÉLULA CREATIVA · MX ·</textPath>
+        </text>
+      </svg>
+      <span className="absolute inset-[27%] rounded-full overflow-hidden border border-[var(--border)] bg-[var(--bg-secondary)]">
+        {reduce ? (
+          <Image src="/nosotros.jpg" alt="" fill sizes="64px" className="object-cover" />
+        ) : (
+          <video
+            src="/cases/laut.mp4"
+            autoPlay
+            loop
+            muted
+            playsInline
+            className="absolute inset-0 w-full h-full object-cover"
+          />
+        )}
+      </span>
+    </m.div>
   );
 }
 
