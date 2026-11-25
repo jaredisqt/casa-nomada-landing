@@ -15,8 +15,10 @@
 }
 
 /* ─── Scroll themes: on-scroll color change ───
-   Registrar los tokens como <color> permite que :root los transicione
-   y que todos los descendientes hereden el valor interpolado. */
+   Los tokens cambian al instante; solo se anima el background-color de las
+   superficies (body y el wrapper de la home). Interpolar los tokens en :root
+   recalculaba el estilo de toda la página en cada frame (p95 33-50 ms medido
+   con GPU integrada); animar solo el fondo deja el scroll en 16.8 ms. */
 @property --bg-primary { syntax: "<color>"; inherits: true; initial-value: #FAF8F5; }
 @property --bg-secondary { syntax: "<color>"; inherits: true; initial-value: #F0ECE6; }
 @property --text-primary { syntax: "<color>"; inherits: true; initial-value: #1A1A1A; }
@@ -25,16 +27,15 @@
 @property --border { syntax: "<color>"; inherits: true; initial-value: #E8E4DE; }
 @property --accent { syntax: "<color>"; inherits: true; initial-value: #475C4D; }
 
-:root {
-  transition-property: --bg-primary, --bg-secondary, --text-primary, --text-secondary,
-    --text-muted, --border, --accent;
-  transition-duration: 700ms;
-  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+body,
+.theme-surface {
+  transition: background-color 600ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 /* Cambio de color = tier 3 (no vestibular): se mantiene, solo más corto. */
 @media (prefers-reduced-motion: reduce) {
-  :root { transition-duration: 200ms; }
+  body,
+  .theme-surface { transition-duration: 200ms; }
 }
 
 :root[data-scroll-theme="ink"] {

@@ -22,7 +22,7 @@ export default function HomePage() {
       <CursorFollower />
 
       {/* Contenido opaco por encima del footer: al terminar, se "levanta" como un telón */}
-      <div className="relative z-10 bg-[var(--bg-primary)] lg:shadow-[0_40px_80px_-40px_rgb(0_0_0/0.25)]">
+      <div className="theme-surface relative z-10 bg-[var(--bg-primary)] lg:shadow-[0_40px_80px_-40px_rgb(0_0_0/0.25)]">
         <Hero />
         <Conocenos />
         <MarqueeBand />
