@@ -11,7 +11,6 @@ import { useVariableProximity } from "@/components/motion/useVariableProximity";
 import { usePrefersReducedMotion } from "@/components/motion/usePrefersReducedMotion";
 import { TiltCard } from "@/components/motion/TiltCard";
 import { RollingLabel } from "@/components/motion/RollingLabel";
-import { LocalTime } from "@/components/motion/LocalTime";
 import { ShowreelDialog, openShowreel } from "@/components/motion/ShowreelDialog";
 
 const TITLE = "Creatividad que transforma marcas.";
@@ -111,26 +110,6 @@ export default function Hero() {
 
         {/* ─── Plano 1: copy centrado (retrocede al hacer scroll) ─── */}
         <div className="hero-copy container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl relative z-20 text-center">
-          <m.p
-            custom={-3}
-            variants={metaVariants}
-            initial="hidden"
-            animate="visible"
-            className="inline-flex items-center gap-2.5 whitespace-nowrap mb-5 lg:mb-6 px-4 py-2 rounded-full border border-[var(--border)] bg-white/60 backdrop-blur-sm text-[11px] font-medium uppercase tracking-[0.22em] text-[var(--text-secondary)]"
-          >
-            <span className="relative flex w-2 h-2" aria-hidden="true">
-              <span className="absolute inset-0 rounded-full bg-[var(--accent)] opacity-60 motion-safe:animate-ping" />
-              <span className="relative w-2 h-2 rounded-full bg-[var(--accent)]" />
-            </span>
-            <span className="sm:hidden">
-              <span aria-hidden="true">VSA · MTY</span>
-              <span className="sr-only">Villahermosa y Monterrey</span>
-            </span>
-            <span className="hidden sm:inline">Villahermosa · Monterrey</span>
-            <span className="w-5 h-px bg-[var(--border)]" aria-hidden="true" />
-            <LocalTime /> hrs
-          </m.p>
-
           <m.h1
             aria-label={TITLE}
             variants={headingVariants}

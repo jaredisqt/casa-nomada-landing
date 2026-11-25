@@ -281,9 +281,9 @@ test.describe("home: hero interactivo", () => {
     await expect(page.getByRole("link", { name: "Ver portafolio", exact: true })).toBeVisible();
   });
 
-  test("muestra la hora local de Villahermosa y Monterrey", async ({ page }) => {
+  test("no muestra la píldora de ubicación y hora", async ({ page }) => {
     await page.goto("/");
-    await expect(page.locator("[data-local-time]")).toHaveText(/\d{2}:\d{2}/);
+    await expect(page.locator("[data-local-time]")).toHaveCount(0);
   });
 });
 
