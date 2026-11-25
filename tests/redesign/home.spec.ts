@@ -158,20 +158,19 @@ test.describe("home: conócenos", () => {
 });
 
 test.describe("home: marquee", () => {
-  test("se puede pausar y la animación se detiene", async ({ page }) => {
+  test("no hay botón de pausa", async ({ page }) => {
     await page.goto("/");
-    const button = page.getByRole("button", { name: "Pausar animación" });
-    await expect(button).toHaveAttribute("aria-pressed", "false");
-    await button.click();
-    await expect(button).toHaveAttribute("aria-pressed", "true");
-    const track = page.locator("[data-marquee-track]").first();
-    const a = await track.evaluate((el) => getComputedStyle(el).transform);
-    await page.waitForTimeout(600);
-    const b = await track.evaluate((el) => getComputedStyle(el).transform);
-    expect(a).toBe(b);
+    await expect(page.getByRole("button", { name: "Pausar animación" })).toHaveCount(0);
   });
 
-  test("el marquee avanza solo cuando no está pausado", async ({ page }) => {
+  test("con reduced motion el marquee queda estático", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    await page.waitForSelector("html[data-scroll-theme]", { state: "attached" });
+    await expect(page.locator("[data-marquee-track]")).toHaveCount(0);
+  });
+
+  test("el marquee avanza solo", async ({ page }) => {
     await page.goto("/");
     const track = page.locator("[data-marquee-track]").first();
     // scrollIntoViewIfNeeded espera estabilidad; un marquee nunca está quieto
