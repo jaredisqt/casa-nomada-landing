@@ -218,3 +218,55 @@ test.describe("home: impacto", () => {
       .toBe("rgb(250, 248, 245)");
   });
 });
+
+test.describe("home: casos", () => {
+  test("desktop: la sección se fija y el track se desplaza horizontalmente", async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== "desktop");
+    await page.goto("/");
+    await page.waitForSelector("html[data-scroll-theme]", { state: "attached" });
+    const section = page.locator("#casos");
+    await expect
+      .poll(() => section.evaluate((el) => el.getBoundingClientRect().height))
+      .toBeGreaterThan(900 * 1.5);
+
+    await section.evaluate((el) =>
+      window.scrollTo({
+        top: el.offsetTop + el.offsetHeight - window.innerHeight,
+        behavior: "instant",
+      }),
+    );
+    await page.waitForTimeout(400);
+    const tx = await page
+      .locator("#casos [data-cases-track]")
+      .evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).e);
+    expect(tx).toBeLessThan(-200);
+  });
+
+  test("mobile y reduced motion: carrusel nativo sin pin", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    await page.waitForSelector("html[data-scroll-theme]", { state: "attached" });
+    const height = await page
+      .locator("#casos")
+      .evaluate((el) => el.getBoundingClientRect().height / window.innerHeight);
+    expect(height).toBeLessThan(1.5);
+    await expect(page.locator("#casos").getByRole("link", { name: /Laut/ }).first()).toBeVisible();
+  });
+
+  test("desktop: el cursor muestra 'Ver caso' sobre una card", async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== "desktop");
+    await page.goto("/");
+    await page.waitForSelector("html[data-scroll-theme]", { state: "attached" });
+    // Inicio del pin: la primera card está en pantalla. locator.hover() no sirve
+    // aquí porque espera estabilidad y el track se mueve con el scroll.
+    await page.locator("#casos").evaluate((el) =>
+      window.scrollTo({ top: (el as HTMLElement).offsetTop, behavior: "instant" }),
+    );
+    await page.waitForTimeout(400);
+    const box = await page.locator('#casos [data-cursor="Ver caso"]').first().boundingBox();
+    expect(box).not.toBeNull();
+    await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 3);
+    await page.mouse.move(box!.x + box!.width / 2 + 5, box!.y + box!.height / 3);
+    await expect(page.locator("[data-cursor-follower]")).toContainText("Ver caso");
+  });
+});

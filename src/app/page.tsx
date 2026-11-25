@@ -6,6 +6,7 @@ import { Footer } from "@/components/layout/Footer";
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
 import { ScrollThemeController } from "@/components/motion/ScrollThemeController";
 import { ScrollProgress } from "@/components/motion/ScrollProgress";
+import { CursorFollower } from "@/components/motion/CursorFollower";
 
 const QueHacemos = dynamic(() => import("@/components/sections/home/QueHacemos"), { ssr: true });
 const Impacto = dynamic(() => import("@/components/sections/home/Impacto"), { ssr: true });
@@ -18,6 +19,7 @@ export default function HomePage() {
     <div className="overflow-x-clip">
       <SmoothScroll />
       <ScrollProgress />
+      <CursorFollower />
       <Hero />
       <Conocenos />
       <MarqueeBand />
