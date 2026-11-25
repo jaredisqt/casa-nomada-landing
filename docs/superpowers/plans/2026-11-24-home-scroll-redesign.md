@@ -2590,3 +2590,18 @@ git commit -m "fix(home): address redesign verification findings"
 - Video "scrubbed" por scroll en el hero (scroll-craft `scrub`), requiere assets codificados con GOP denso.
 - Aplicar el sistema de temas por scroll a `/servicios` y `/clientes`.
 - Testimonios reales con fotos propias (hoy usan `randomuser.me`).
+
+---
+
+## Desviaciones durante la ejecución (2026-11-24)
+
+Ejecutado en la rama `feat/home-scroll-redesign`. Todo lo anterior se implementó; estos puntos difieren del texto del plan:
+
+- **Cambio de color del tema (Task 3):** los tokens ya no se transicionan en `:root`. Medido con GPU integrada, interpolar 7 tokens heredados recalculaba el estilo de toda la página en cada frame (p95 33–50 ms). Ahora los tokens cambian al instante y solo `body` y `.theme-surface` (el wrapper de la home) animan `background-color` 600 ms. p95 resultante: 16.8 ms.
+- **Movimiento reducido:** `useReducedMotion()` de framer-motion devolvía `true` en el primer render del cliente y rompía la hidratación para usuarios con movimiento reducido. Se reemplazó por `src/components/motion/usePrefersReducedMotion.ts` (`useSyncExternalStore`, `false` en servidor) en todos los componentes nuevos.
+- **`CursorFollower`:** lee `(hover: hover) and (pointer: fine)` con `useSyncExternalStore` en vez de `setState` dentro de un effect (regla `react-hooks/set-state-in-effect`).
+- **`next.config.ts`:** se fijó `turbopack.root`. Un `pnpm-lock.yaml` en `C:\Users\kobra` hacía que Next tomara esa carpeta como raíz y metiera en el build local un `src/middleware.ts` ajeno (todas las rutas redirigían a `/login`).
+- **`layout.tsx`:** `data-scroll-behavior="smooth"` en `<html>`, requerido por Next 16 cuando hay `scroll-behavior: smooth`.
+- **Ajustes visuales tras capturas:** métricas de Impacto en `lg:text-5xl` (a 6xl "+5.3M" tocaba el divisor); "Hablemos." a `17vw` en mobile (a 22vw se salía de la pantalla).
+- **Pruebas:** `workers: 3` en Playwright (el dev server se saturaba); `scrollToCenter` espera a `html[data-scroll-theme]` porque el Navbar hace `window.scrollTo(0, 0)` al montarse; se añadieron pruebas de hidratación con y sin movimiento reducido y de que el marquee avanza; varias aserciones se ajustaron a valores computados reales (`rgb()` en propiedades registradas, última palabra del manifiesto, mouse por coordenadas sobre el track en movimiento).
+- **Pendiente conocido (preexistente):** el Navbar hace `window.scrollTo(0, 0)` al montarse (`src/components/layout/Navbar.tsx:133-135`), así que al recargar a media página el usuario vuelve arriba en lugar de conservar su posición.
