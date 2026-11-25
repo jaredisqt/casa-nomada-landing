@@ -73,7 +73,7 @@ export default function Impacto() {
               >
                 <CountUp
                   value={metric.value}
-                  className="font-bricolage font-bold text-3xl lg:text-6xl mb-2 tabular-nums"
+                  className="font-bricolage font-bold text-3xl lg:text-5xl mb-2 tabular-nums"
                 />
                 <span className="text-xs font-medium uppercase tracking-[0.1em] text-[var(--text-muted)]">
                   {metric.label}

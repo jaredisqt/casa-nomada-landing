@@ -20,6 +20,18 @@ test.describe("home: base", () => {
     );
     expect(overflow).toBeLessThanOrEqual(1);
   });
+
+  for (const reducedMotion of ["no-preference", "reduce"] as const) {
+    test(`sin errores de página ni de hidratación (${reducedMotion})`, async ({ page }) => {
+      const errors: string[] = [];
+      page.on("pageerror", (e) => errors.push(e.message));
+      await page.emulateMedia({ reducedMotion });
+      await page.goto("/", { waitUntil: "networkidle" });
+      await page.waitForSelector("html[data-scroll-theme]", { state: "attached" });
+      await page.waitForTimeout(500);
+      expect(errors).toEqual([]);
+    });
+  }
 });
 
 test.describe("home: smooth scroll", () => {
@@ -232,7 +244,7 @@ test.describe("home: casos", () => {
       .poll(() => section.evaluate((el) => el.getBoundingClientRect().height))
       .toBeGreaterThan(900 * 1.5);
 
-    await section.evaluate((el) =>
+    await section.evaluate((el: HTMLElement) =>
       window.scrollTo({
         top: el.offsetTop + el.offsetHeight - window.innerHeight,
         behavior: "instant",

@@ -5,12 +5,12 @@ import {
   m,
   useAnimationFrame,
   useMotionValue,
-  useReducedMotion,
   useScroll,
   useSpring,
   useTransform,
   useVelocity,
 } from "framer-motion";
+import { usePrefersReducedMotion } from "@/components/motion/usePrefersReducedMotion";
 
 const wrap = (min: number, max: number, value: number) => {
   const range = max - min;
@@ -35,7 +35,7 @@ export function VelocityMarquee({
   paused = false,
   className,
 }: VelocityMarqueeProps) {
-  const reduce = useReducedMotion();
+  const reduce = usePrefersReducedMotion();
   const baseX = useMotionValue(0);
   const { scrollY } = useScroll();
   const scrollVelocity = useVelocity(scrollY);

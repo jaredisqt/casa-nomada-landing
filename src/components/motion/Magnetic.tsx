@@ -1,7 +1,8 @@
 "use client";
 
 import { useRef, type PointerEvent, type ReactNode } from "react";
-import { m, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
+import { m, useMotionValue, useSpring } from "framer-motion";
+import { usePrefersReducedMotion } from "@/components/motion/usePrefersReducedMotion";
 
 interface MagneticProps {
   children: ReactNode;
@@ -14,7 +15,7 @@ const SPRING = { stiffness: 220, damping: 16, mass: 0.4 };
 
 export function Magnetic({ children, strength = 0.3, className }: MagneticProps) {
   const ref = useRef<HTMLDivElement>(null);
-  const reduce = useReducedMotion();
+  const reduce = usePrefersReducedMotion();
   const mx = useMotionValue(0);
   const my = useMotionValue(0);
   const x = useSpring(mx, SPRING);

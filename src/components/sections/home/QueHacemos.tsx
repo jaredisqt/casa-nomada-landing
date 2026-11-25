@@ -3,13 +3,8 @@
 import { useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import {
-  m,
-  useReducedMotion,
-  useScroll,
-  useTransform,
-  type MotionValue,
-} from "framer-motion";
+import { m, useScroll, useTransform, type MotionValue } from "framer-motion";
+import { usePrefersReducedMotion } from "@/components/motion/usePrefersReducedMotion";
 import {
   Briefcase,
   Camera,
@@ -150,7 +145,7 @@ function StackCard({
   total: number;
   progress: MotionValue<number>;
 }) {
-  const reduce = useReducedMotion();
+  const reduce = usePrefersReducedMotion();
   // Cada card se reduce un 4% por cada card que queda encima al final.
   const targetScale = 1 - (total - 1 - index) * 0.04;
   const scale = useTransform(progress, [index / total, 1], [1, targetScale]);

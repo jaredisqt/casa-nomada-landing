@@ -1,17 +1,31 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { m, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { m, useMotionValue, useSpring } from "framer-motion";
+import { usePrefersReducedMotion } from "@/components/motion/usePrefersReducedMotion";
 
 const SPRING = { stiffness: 500, damping: 40, mass: 0.5 };
+const FINE_POINTER = "(hover: hover) and (pointer: fine)";
+
+function useFinePointer() {
+  return useSyncExternalStore(
+    (onChange) => {
+      const mq = window.matchMedia(FINE_POINTER);
+      mq.addEventListener("change", onChange);
+      return () => mq.removeEventListener("change", onChange);
+    },
+    () => window.matchMedia(FINE_POINTER).matches,
+    () => false,
+  );
+}
 
 /**
  * Burbuja con etiqueta que sigue al puntero SOLO sobre elementos con
  * [data-cursor]. No oculta el cursor del sistema. Solo puntero fino.
  */
 export function CursorFollower() {
-  const reduce = useReducedMotion();
-  const [enabled, setEnabled] = useState(false);
+  const reduce = usePrefersReducedMotion();
+  const enabled = useFinePointer();
   const [label, setLabel] = useState<string | null>(null);
   const x = useMotionValue(-200);
   const y = useMotionValue(-200);
@@ -19,8 +33,7 @@ export function CursorFollower() {
   const sy = useSpring(y, SPRING);
 
   useEffect(() => {
-    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
-    setEnabled(true);
+    if (!enabled) return;
 
     const handleMove = (event: PointerEvent) => {
       x.set(event.clientX);
@@ -31,7 +44,7 @@ export function CursorFollower() {
 
     window.addEventListener("pointermove", handleMove, { passive: true });
     return () => window.removeEventListener("pointermove", handleMove);
-  }, [x, y]);
+  }, [enabled, x, y]);
 
   if (!enabled) return null;
 

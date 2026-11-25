@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { animate, useInView, useReducedMotion } from "framer-motion";
+import { animate, useInView } from "framer-motion";
+import { usePrefersReducedMotion } from "@/components/motion/usePrefersReducedMotion";
 
 interface CountUpProps {
   /** Valor final tal como se muestra, p. ej. "10+", "+5.3M", "+21K". */
@@ -19,7 +20,7 @@ const PATTERN = /^([^\d]*)([\d.]+)(.*)$/;
 export function CountUp({ value, className }: CountUpProps) {
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true });
-  const reduce = useReducedMotion();
+  const reduce = usePrefersReducedMotion();
 
   useEffect(() => {
     const el = ref.current;

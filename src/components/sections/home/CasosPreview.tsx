@@ -3,10 +3,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { m, useMotionValue, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { m, useMotionValue, useScroll, useTransform } from "framer-motion";
 import { useCallback, useEffect, useRef, useState } from "react";
 import LazyVideo from "@/components/ui/LazyVideo";
 import { useIsDesktop } from "@/components/motion/useIsDesktop";
+import { usePrefersReducedMotion } from "@/components/motion/usePrefersReducedMotion";
 
 /* ─── Case study data ─── */
 interface CaseStudy {
@@ -75,7 +76,7 @@ export default function CasosPreview() {
   const [distance, setDistance] = useState(0);
   const distanceMV = useMotionValue(0);
 
-  const reduce = useReducedMotion();
+  const reduce = usePrefersReducedMotion();
   const isDesktop = useIsDesktop();
   const pinned = isDesktop && !reduce;
 

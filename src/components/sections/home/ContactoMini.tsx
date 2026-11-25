@@ -30,7 +30,7 @@ export default function ContactoMini() {
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-4xl relative z-10">
         <p
           aria-hidden="true"
-          className="scale-in-view pointer-events-none select-none text-center font-bricolage font-extrabold leading-[0.85] tracking-tighter text-[22vw] lg:text-[13rem] text-[var(--text-primary)] mb-10 lg:mb-14"
+          className="scale-in-view pointer-events-none select-none text-center font-bricolage font-extrabold leading-[0.85] tracking-tighter text-[17vw] lg:text-[13rem] text-[var(--text-primary)] mb-10 lg:mb-14"
         >
           Hablemos<span className="text-[var(--accent)]">.</span>
         </p>

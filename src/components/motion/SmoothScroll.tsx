@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import Lenis from "lenis";
-import { useReducedMotion } from "framer-motion";
+import { usePrefersReducedMotion } from "@/components/motion/usePrefersReducedMotion";
 import "lenis/dist/lenis.css";
 
 /**
@@ -11,7 +11,7 @@ import "lenis/dist/lenis.css";
  * y las CSS scroll timelines siguen funcionando sin sincronización extra.
  */
 export function SmoothScroll() {
-  const reduce = useReducedMotion();
+  const reduce = usePrefersReducedMotion();
 
   useEffect(() => {
     if (reduce) return;

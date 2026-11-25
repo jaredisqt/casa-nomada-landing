@@ -1,9 +1,10 @@
 "use client";
 
 import Image from "next/image";
-import { m, useReducedMotion, useScroll, useTransform, Variants } from "framer-motion";
+import { m, useScroll, useTransform, Variants } from "framer-motion";
 import { useRef } from "react";
 import { ScrollWordReveal } from "@/components/motion/ScrollWordReveal";
+import { usePrefersReducedMotion } from "@/components/motion/usePrefersReducedMotion";
 
 const containerVariants: Variants = {
   hidden: {},
@@ -34,7 +35,7 @@ export default function Conocenos() {
   });
 
   const yImage = useTransform(scrollYProgress, [0, 1], ["-10%", "10%"]);
-  const reduce = useReducedMotion();
+  const reduce = usePrefersReducedMotion();
 
   return (
     <section

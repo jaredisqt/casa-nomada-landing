@@ -1,13 +1,8 @@
 "use client";
 
 import { useRef } from "react";
-import {
-  m,
-  useReducedMotion,
-  useScroll,
-  useTransform,
-  type MotionValue,
-} from "framer-motion";
+import { m, useScroll, useTransform, type MotionValue } from "framer-motion";
+import { usePrefersReducedMotion } from "@/components/motion/usePrefersReducedMotion";
 
 interface ScrollWordRevealProps {
   text: string;
@@ -20,7 +15,7 @@ interface ScrollWordRevealProps {
  */
 export function ScrollWordReveal({ text, className }: ScrollWordRevealProps) {
   const ref = useRef<HTMLParagraphElement>(null);
-  const reduce = useReducedMotion();
+  const reduce = usePrefersReducedMotion();
   const { scrollYProgress } = useScroll({
     target: ref,
     offset: ["start 85%", "end 45%"],
