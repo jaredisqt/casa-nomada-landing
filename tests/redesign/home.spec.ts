@@ -131,14 +131,17 @@ test.describe("home: conócenos", () => {
     await expect(manifesto).toContainText(
       "En Casa Nómada, creemos que el éxito de una marca no se mide",
     );
-    const first = manifesto.locator("span").first();
+    await page.waitForSelector("html[data-scroll-theme]", { state: "attached" });
+    // La última palabra es la última en encenderse: apagada al entrar, encendida al salir.
+    const last = manifesto.locator("span").last();
     await manifesto.evaluate((el) => el.scrollIntoView({ block: "end", behavior: "instant" }));
     await page.waitForTimeout(300);
-    const early = Number(await first.evaluate((el) => getComputedStyle(el).opacity));
+    const early = Number(await last.evaluate((el) => getComputedStyle(el).opacity));
     await manifesto.evaluate((el) => el.scrollIntoView({ block: "start", behavior: "instant" }));
     await page.waitForTimeout(300);
-    const late = Number(await first.evaluate((el) => getComputedStyle(el).opacity));
-    expect(late).toBeGreaterThan(early);
+    const late = Number(await last.evaluate((el) => getComputedStyle(el).opacity));
+    expect(early).toBeLessThan(0.5);
+    expect(late).toBeGreaterThan(0.95);
   });
 });
 
@@ -268,5 +271,35 @@ test.describe("home: casos", () => {
     await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 3);
     await page.mouse.move(box!.x + box!.width / 2 + 5, box!.y + box!.height / 3);
     await expect(page.locator("[data-cursor-follower]")).toContainText("Ver caso");
+  });
+});
+
+test.describe("home: cierre", () => {
+  test("vuelve a tema claro en testimonios y contacto", async ({ page }) => {
+    await page.goto("/");
+    await scrollToCenter(page, "#casos");
+    await expect(page.locator("html")).toHaveAttribute("data-scroll-theme", "forest");
+    await scrollToCenter(page, "#testimonials");
+    await expect(page.locator("html")).toHaveAttribute("data-scroll-theme", "light");
+  });
+
+  test("desktop: el footer queda fijo detrás del contenido (telón)", async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== "desktop");
+    await page.goto("/");
+    const curtain = page.locator("[data-footer-curtain]");
+    await expect(curtain).toHaveCSS("position", "sticky");
+    const footerHeight = await curtain.evaluate((el) => el.getBoundingClientRect().height);
+    expect(footerHeight).toBeLessThan(900);
+  });
+
+  test("el copy de testimonios no tiene el typo", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByText("No lo decimos solo nosotros")).toBeVisible();
+  });
+
+  test("'Hablemos.' es decorativo y el submit sigue accesible", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator("#contacto-home p[aria-hidden='true']")).toContainText("Hablemos");
+    await expect(page.getByRole("button", { name: "Enviar propuesta" })).toBeVisible();
   });
 });

@@ -4,9 +4,9 @@ import Conocenos from "@/components/sections/home/Conocenos";
 import MarqueeBand from "@/components/sections/home/MarqueeBand";
 import { Footer } from "@/components/layout/Footer";
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
-import { ScrollThemeController } from "@/components/motion/ScrollThemeController";
 import { ScrollProgress } from "@/components/motion/ScrollProgress";
 import { CursorFollower } from "@/components/motion/CursorFollower";
+import { ScrollThemeController } from "@/components/motion/ScrollThemeController";
 
 const QueHacemos = dynamic(() => import("@/components/sections/home/QueHacemos"), { ssr: true });
 const Impacto = dynamic(() => import("@/components/sections/home/Impacto"), { ssr: true });
@@ -20,15 +20,27 @@ export default function HomePage() {
       <SmoothScroll />
       <ScrollProgress />
       <CursorFollower />
-      <Hero />
-      <Conocenos />
-      <MarqueeBand />
-      <QueHacemos />
-      <Impacto />
-      <CasosPreview />
-      <Testimonios />
-      <ContactoMini />
-      <Footer />
+
+      {/* Contenido opaco por encima del footer: al terminar, se "levanta" como un telón */}
+      <div className="relative z-10 bg-[var(--bg-primary)] lg:shadow-[0_40px_80px_-40px_rgb(0_0_0/0.25)]">
+        <Hero />
+        <Conocenos />
+        <MarqueeBand />
+        <QueHacemos />
+        <Impacto />
+        <CasosPreview />
+        <Testimonios />
+        <ContactoMini />
+      </div>
+
+      <div
+        data-footer-curtain
+        data-theme-section="light"
+        className="relative z-0 lg:sticky lg:bottom-0 motion-reduce:lg:static"
+      >
+        <Footer />
+      </div>
+
       <ScrollThemeController />
     </div>
   );

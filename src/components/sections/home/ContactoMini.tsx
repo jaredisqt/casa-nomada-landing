@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { m } from "framer-motion";
+import { Magnetic } from "@/components/motion/Magnetic";
 
 const fadeUpVariants = {
   hidden: { opacity: 0, y: 28 },
@@ -15,7 +16,11 @@ const fadeUpVariants = {
 
 export default function ContactoMini() {
   return (
-    <section data-theme-section="light" className="py-28 lg:py-40 relative overflow-hidden">
+    <section
+      id="contacto-home"
+      data-theme-section="light"
+      className="py-28 lg:py-40 relative overflow-hidden"
+    >
       {/* Subtle glow */}
       <div
         className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-3xl h-[500px] bg-[var(--accent)]/[0.04] blur-[120px] rounded-full pointer-events-none"
@@ -23,6 +28,12 @@ export default function ContactoMini() {
       />
 
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-4xl relative z-10">
+        <p
+          aria-hidden="true"
+          className="scale-in-view pointer-events-none select-none text-center font-bricolage font-extrabold leading-[0.85] tracking-tighter text-[22vw] lg:text-[13rem] text-[var(--text-primary)] mb-10 lg:mb-14"
+        >
+          Hablemos<span className="text-[var(--accent)]">.</span>
+        </p>
         <m.div
           initial="hidden"
           whileInView="visible"
@@ -89,13 +100,15 @@ export default function ContactoMini() {
                   </div>
 
                   <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mt-4">
-                    <button
-                      type="submit"
-                      className="inline-flex items-center justify-center gap-3 bg-[var(--accent)] text-white px-10 py-4 rounded-full font-medium hover:brightness-110 hover:scale-[1.02] hover:shadow-lg hover:shadow-[var(--accent)]/20 transition-all duration-300 group/btn w-full sm:w-auto"
-                    >
-                      Enviar propuesta
-                      <ArrowRight className="w-5 h-5 group-hover/btn:translate-x-1 transition-transform" />
-                    </button>
+                    <Magnetic className="flex w-full sm:w-auto">
+                      <button
+                        type="submit"
+                        className="inline-flex items-center justify-center gap-3 bg-[var(--accent)] text-white px-10 py-4 rounded-full font-medium hover:brightness-110 hover:shadow-lg hover:shadow-[var(--accent)]/20 transition-[filter,box-shadow] duration-300 group/btn w-full sm:w-auto"
+                      >
+                        Enviar propuesta
+                        <ArrowRight className="w-5 h-5 group-hover/btn:translate-x-1 transition-transform" />
+                      </button>
+                    </Magnetic>
                     <Link
                       href="/contacto"
                       className="text-sm text-[var(--text-muted)] hover:text-[var(--accent)] transition-colors"

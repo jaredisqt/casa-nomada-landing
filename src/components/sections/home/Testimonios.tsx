@@ -4,8 +4,9 @@ import { AnimatedTestimonials } from "@/components/ui/animated-testimonials";
 
 export default function Testimonios() {
   return (
+    <div data-theme-section="light">
     <AnimatedTestimonials
-      title="No lo decimos solo nostros, también nuestros clientes"
+      title="No lo decimos solo nosotros, también nuestros clientes"
       subtitle="La confianza de nuestros clientes es el mejor reflejo del impacto de nuestro trabajo."
       badgeText={undefined}
       trustedCompanies={[]}
@@ -50,5 +51,6 @@ export default function Testimonios() {
         }
       ]}
     />
+    </div>
   );
 }
