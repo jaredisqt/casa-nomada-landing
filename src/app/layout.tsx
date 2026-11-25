@@ -34,7 +34,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="es" className={`${bricolageGrotesque.variable} ${inter.variable}`}>
+    <html
+      lang="es"
+      data-scroll-behavior="smooth"
+      className={`${bricolageGrotesque.variable} ${inter.variable}`}
+    >
       <body className="font-sans antialiased bg-[var(--bg-primary)] text-[var(--text-primary)] min-h-screen relative noise-overlay overflow-x-hidden">
         <Providers>
           <div className="relative ">
