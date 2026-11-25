@@ -158,7 +158,7 @@ export default function CasosPreview() {
         </div>
 
         <div
-          className={pinned ? "mt-10" : "mt-12 horizontal-scroll"}
+          className={pinned ? "mt-8" : "mt-12 horizontal-scroll"}
           style={pinned ? undefined : { scrollPaddingLeft: `${paddingLeft}px` }}
         >
           <m.div
@@ -170,7 +170,7 @@ export default function CasosPreview() {
             {CASE_STUDIES.map((study) => (
               <div
                 key={study.id}
-                className="scroll-snap-card flex-shrink-0 w-[80vw] sm:w-[65vw] md:w-[50vw] lg:w-[min(38vw,72svh)]"
+                className="scroll-snap-card flex-shrink-0 w-[80vw] sm:w-[65vw] md:w-[50vw] lg:w-[38vw] xl:w-[35vw]"
               >
                 <Link
                   href={`/clientes#${study.id}`}
@@ -178,7 +178,7 @@ export default function CasosPreview() {
                   data-cursor="Ver caso"
                   className="group block"
                 >
-                  <div className="relative w-full aspect-[4/3] rounded-2xl lg:rounded-3xl overflow-hidden mb-5 bg-[var(--bg-secondary)] border border-[var(--border)]">
+                  <div className="relative w-full aspect-[4/3] lg:aspect-auto lg:h-[44vh] lg:min-h-[260px] lg:max-h-[420px] rounded-2xl lg:rounded-3xl overflow-hidden mb-4bg-[var(--bg-secondary)] border border-[var(--border)]">
                     {study.mediaType === "video" ? (
                       <LazyVideo
                         src={study.mediaSrc}
@@ -223,11 +223,11 @@ export default function CasosPreview() {
             ))}
 
             {/* Cierre del recorrido horizontal */}
-            <div className="scroll-snap-card flex-shrink-0 w-[70vw] sm:w-[45vw] lg:w-[min(28vw,52svh)]">
+            <div className="scroll-snap-card flex-shrink-0 w-[70vw] sm:w-[45vw] lg:w-[26vw] xl:w-[24vw]">
               <Link
                 href="/contacto"
                 data-cursor="Hablemos"
-                className="flex aspect-[3/4] lg:aspect-[4/3] flex-col justify-between rounded-2xl lg:rounded-3xl border border-dashed border-[var(--border)] p-8 text-[var(--text-primary)] hover:bg-[var(--bg-secondary)] transition-colors"
+                className="flex aspect-[3/4] lg:aspect-auto lg:h-[44vh] lg:min-h-[260px] lg:max-h-[420px] flex-col justify-between rounded-2xl lg:rounded-3xl border border-dashed border-[var(--border)] p-8 text-[var(--text-primary)] hover:bg-[var(--bg-secondary)] transition-colors"
               >
                 <span className="text-xs uppercase tracking-[0.25em] text-[var(--text-muted)]">
                   Siguiente caso
