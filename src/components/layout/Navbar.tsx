@@ -164,7 +164,7 @@ export function Navbar() {
   return (
     <header
       ref={navRef}
-      className="fixed top-0 left-0 right-0 z-[1000] pointer-events-none"
+      className="theme-lock-light fixed top-0 left-0 right-0 z-[1000] pointer-events-none"
       style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}
     >
       {/* Floating Island Pill */}

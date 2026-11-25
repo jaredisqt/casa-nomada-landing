@@ -4,6 +4,7 @@ import CollaboratorsSlider from "@/components/sections/home/CollaboratorsSlider"
 import Conocenos from "@/components/sections/home/Conocenos";
 import { Footer } from "@/components/layout/Footer";
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
+import { ScrollThemeController } from "@/components/motion/ScrollThemeController";
 
 const QueHacemos = dynamic(() => import("@/components/sections/home/QueHacemos"), { ssr: true });
 const Impacto = dynamic(() => import("@/components/sections/home/Impacto"), { ssr: true });
@@ -17,7 +18,7 @@ export default function HomePage() {
       <SmoothScroll />
       <Hero />
       <Conocenos />
-      <section className="w-full flex flex-col items-center">
+      <section data-theme-section="light" className="w-full flex flex-col items-center">
         <h3 className="text-xs uppercase tracking-[0.25em] text-[var(--text-muted)] text-center mb-6 font-medium">
           Marcas que confían en nosotros
         </h3>
@@ -29,6 +30,7 @@ export default function HomePage() {
       <Testimonios />
       <ContactoMini />
       <Footer />
+      <ScrollThemeController />
     </div>
   );
 }

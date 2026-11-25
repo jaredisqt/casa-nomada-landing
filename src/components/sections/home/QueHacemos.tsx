@@ -96,7 +96,7 @@ const cardVariants = {
 
 export default function QueHacemos() {
   return (
-    <section className="py-24 lg:py-32 relative overflow-hidden">
+    <section data-theme-section="light" className="py-24 lg:py-32 relative overflow-hidden">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl">
         <m.div
           initial="hidden"

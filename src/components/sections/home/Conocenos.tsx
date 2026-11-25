@@ -37,6 +37,7 @@ export default function Conocenos() {
   return (
     <section
       ref={containerRef}
+      data-theme-section="light"
       className="relative w-full overflow-hidden py-28 lg:py-40 border-t border-[var(--border)]"
     >
       {/* Subtle accent glow */}

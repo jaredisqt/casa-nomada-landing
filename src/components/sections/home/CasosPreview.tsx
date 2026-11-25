@@ -106,7 +106,7 @@ export default function CasosPreview() {
   }, [updatePadding]);
 
   return (
-    <section className="py-24 lg:py-32 relative overflow-hidden">
+    <section id="casos" data-theme-section="forest" className="py-24 lg:py-32 relative overflow-hidden">
       <div ref={containerRef} className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl">
         {/* Header */}
         <m.div

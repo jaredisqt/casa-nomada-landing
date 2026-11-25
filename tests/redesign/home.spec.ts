@@ -41,3 +41,40 @@ test.describe("home: smooth scroll", () => {
     expect(overflowX).toBe("clip");
   });
 });
+
+test.describe("home: tema por scroll", () => {
+  test("el fondo cambia a ink en Impacto y a forest en Casos", async ({ page }) => {
+    await page.goto("/");
+    const html = page.locator("html");
+    await expect(html).toHaveAttribute("data-scroll-theme", "light");
+
+    await scrollToCenter(page, "#impacto");
+    await expect(html).toHaveAttribute("data-scroll-theme", "ink");
+    await expect
+      .poll(() => page.evaluate(() => getComputedStyle(document.body).backgroundColor))
+      .toBe("rgb(26, 26, 26)");
+
+    await scrollToCenter(page, "#casos");
+    await expect(html).toHaveAttribute("data-scroll-theme", "forest");
+  });
+
+  test("al salir de la home se limpia el tema", async ({ page }) => {
+    await page.goto("/");
+    await scrollToCenter(page, "#impacto");
+    await page.getByRole("link", { name: "Servicios" }).first().click();
+    await expect(page).toHaveURL(/\/servicios/);
+    await expect(page.locator("html")).not.toHaveAttribute("data-scroll-theme");
+  });
+
+  test("el navbar conserva texto oscuro en tema ink", async ({ page }) => {
+    await page.goto("/");
+    await scrollToCenter(page, "#impacto");
+    const color = await page.evaluate(() =>
+      getComputedStyle(document.querySelector("body > div header")!)
+        .getPropertyValue("--text-primary")
+        .trim(),
+    );
+    // propiedad registrada como <color>: se computa en rgb()
+    expect(color).toBe("rgb(26, 26, 26)");
+  });
+});

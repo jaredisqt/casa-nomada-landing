@@ -15,7 +15,7 @@ const fadeUpVariants = {
 
 export default function ContactoMini() {
   return (
-    <section className="py-28 lg:py-40 relative overflow-hidden">
+    <section data-theme-section="light" className="py-28 lg:py-40 relative overflow-hidden">
       {/* Subtle glow */}
       <div
         className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-3xl h-[500px] bg-[var(--accent)]/[0.04] blur-[120px] rounded-full pointer-events-none"
