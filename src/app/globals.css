@@ -283,125 +283,130 @@ body {
   -webkit-text-stroke: 1.5px var(--text-primary);
 }
 
-/* ─── Hero: abanico de cards + showreel que crece al centro ───
+/* ─── Hero: galería inclinada + showreel que toma la pantalla ───
+   Inspirado en las filas inclinadas de boogiecreativestudio.com.
    Por defecto (mobile, reduced motion o sin scroll-driven animations): flujo
-   normal, showreel completo y grid 2x2. Con md+ y movimiento permitido, el
-   escenario se fija (sticky) durante 135vh de scroll y una sola línea de tiempo
-   scroll(root) abre las cards como un telón mientras el showreel crece.
+   normal; la galería inclinada se desliza sola y el showreel queda debajo.
+   Con md+ y movimiento permitido el escenario se fija (sticky) 200vh y una
+   línea de tiempo scroll(root) cuenta la historia:
+     0–30%   el titular retrocede
+     0–45%   la galería sube y se endereza; sus filas corren en sentidos opuestos
+     50–85%  la galería se aparta y el showreel crece hasta llenar la pantalla
+     85–100% el showreel se asienta y aparece su caption
    scroll(root) es correcto porque el hero está al inicio del documento. */
-.hero-fan,
-.hero-reel-badge {
-  display: none;
+.hero-gallery-move {
+  transform: rotate(-7deg);
+}
+
+/* Palabra monumental en contorno detrás de la galería (decorativa) */
+.hero-outline {
+  color: transparent;
+  -webkit-text-stroke: 1.5px color-mix(in srgb, var(--text-primary) 12%, transparent);
+}
+
+/* Deriva continua de las filas (propiedad `translate`, compone con el
+   `transform` del scroll). Pausa al pasar el mouse para poder mirar. */
+@keyframes hero-drift {
+  from { translate: 0 0; }
+  to { translate: -33.3333% 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-drift { animation: hero-drift 70s linear infinite; }
+  .hero-drift[data-reverse] { animation-direction: reverse; animation-duration: 80s; }
+  .hero-gallery:hover .hero-drift { animation-play-state: paused; }
 }
 
 @media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
   @supports ((animation-timeline: scroll()) and (animation-range: 0% 100%)) {
     @keyframes hero-copy-out {
+      0% { transform: none; opacity: 1; animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+      30%, 100% { transform: translateY(-14vh) scale(0.9); opacity: 0; }
+    }
+    @keyframes hero-word-sink {
+      0% { transform: none; }
+      100% { transform: translateY(22vh); }
+    }
+    @keyframes hero-gallery-rise {
       0% {
-        transform: none;
+        transform: translateY(0) rotate(-7deg) scale(1);
         opacity: 1;
         animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
       }
-      51%, 100% { transform: translateY(-85px) scale(0.96); opacity: 0; }
-    }
-
-    @keyframes hero-fan-part {
-      0% {
-        transform: translate(var(--fx0), var(--fy0)) rotate(var(--fr0)) scale(var(--fs0));
+      45% {
+        transform: translateY(-47vh) rotate(0deg) scale(1.04);
         opacity: 1;
         animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
       }
-      73%, 100% {
-        transform: translate(var(--fx1), var(--fy1)) rotate(var(--fr1)) scale(0.84);
-        opacity: 0;
-      }
+      85%, 100% { transform: translateY(-54vh) rotate(0deg) scale(0.92); opacity: 0.12; }
     }
-
-    @keyframes hero-reel-grow {
-      0% {
-        transform: translateY(calc((100svh - 5.5rem) * 0.34)) scale(0.34);
-        animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
-      }
-      84%, 100% { transform: none; }
+    @keyframes hero-row-left { to { transform: translateX(-15%); } }
+    @keyframes hero-row-right { from { transform: translateX(-15%); } to { transform: none; } }
+    @keyframes hero-reel-take {
+      0%, 50% { transform: scale(0.3); opacity: 0; animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+      85%, 100% { transform: none; opacity: 1; }
     }
-
-    @keyframes hero-badge-out {
-      0%, 16% { opacity: 1; transform: none; }
-      45%, 100% { opacity: 0; transform: scale(0.85); }
-    }
-
     @keyframes hero-caption-in {
-      0%, 59% { opacity: 0; transform: translateY(24px); }
-      95%, 100% { opacity: 1; transform: none; }
+      0%, 84% { opacity: 0; transform: translateY(24px); }
+      96%, 100% { opacity: 1; transform: none; }
     }
 
-    .hero-pin { height: calc(100svh - 5.5rem + 135vh); }
+    .hero-pin { height: calc(100svh - 5.5rem + 200vh); }
     .hero-pin-stage {
       position: sticky;
       top: 5.5rem;
       height: calc(100svh - 5.5rem);
     }
-    .hero-deck { position: absolute; inset: 0; margin-top: 0; }
-    .hero-fan { display: block; }
-    .hero-reel-badge { display: inline-flex; }
-    .hero-grid { display: none; }
+    .hero-gallery-wrap { position: absolute; inset: 68% -25vw auto; margin: 0; }
+    .hero-reel-wrap {
+      position: absolute;
+      inset: 4% 3%;
+      margin: 0;
+      padding: 0;
+      z-index: 40;
+      pointer-events: none;
+    }
+    .hero-reel {
+      height: 100%;
+      max-width: none;
+      aspect-ratio: auto;
+      pointer-events: auto;
+    }
 
     .hero-copy {
       animation: hero-copy-out linear both;
       animation-timeline: scroll(root);
-      animation-range: 0 135vh;
+      animation-range: 0 200vh;
     }
-    .hero-fan {
-      animation: hero-fan-part linear both;
+    .hero-bg-word {
+      animation: hero-word-sink linear both;
       animation-timeline: scroll(root);
-      animation-range: 0 135vh;
+      animation-range: 0 200vh;
+    }
+    .hero-gallery-move {
+      animation: hero-gallery-rise linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 200vh;
+    }
+    .hero-row[data-row="a"] {
+      animation: hero-row-left linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 200vh;
+    }
+    .hero-row[data-row="b"] {
+      animation: hero-row-right linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 200vh;
     }
     .hero-reel {
-      animation: hero-reel-grow linear both;
+      animation: hero-reel-take linear both;
       animation-timeline: scroll(root);
-      animation-range: 0 135vh;
-    }
-    .hero-reel-badge {
-      animation: hero-badge-out linear both;
-      animation-timeline: scroll(root);
-      animation-range: 0 135vh;
+      animation-range: 0 200vh;
     }
     .hero-reel-caption {
       animation: hero-caption-in linear both;
       animation-timeline: scroll(root);
-      animation-range: 0 135vh;
+      animation-range: 0 200vh;
     }
-  }
-}
-
-/* Animaciones continuas del hero (decorativas) */
-@keyframes hero-wave {
-  from { transform: translateY(0) rotate(0deg); }
-  to { transform: translateY(-12px) rotate(var(--wave-rot, 1.5deg)); }
-}
-@keyframes hero-ken-burns {
-  from { transform: scale(1); }
-  to { transform: scale(1.09); }
-}
-@keyframes slow-spin { to { transform: rotate(360deg); } }
-@keyframes slow-spin-reverse { to { transform: rotate(-360deg); } }
-@keyframes svg-draw { to { stroke-dashoffset: 0; } }
-
-@media (prefers-reduced-motion: no-preference) {
-  .hero-wave {
-    animation: hero-wave 2.6s ease-in-out infinite alternate;
-    animation-delay: var(--wave-delay, 0s);
-  }
-  .hero-ken-burns {
-    animation: hero-ken-burns 7.5s ease-in-out infinite alternate;
-    animation-delay: var(--kb-delay, 0s);
-  }
-  .animate-slow-spin { animation: slow-spin 28s linear infinite; }
-  .animate-slow-spin-reverse { animation: slow-spin-reverse 36s linear infinite; }
-  .svg-draw-path {
-    stroke-dasharray: 1;
-    stroke-dashoffset: 1;
-    animation: svg-draw 2.2s cubic-bezier(0.16, 1, 0.3, 1) 0.35s forwards;
   }
 }
 

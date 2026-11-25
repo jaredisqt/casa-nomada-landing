@@ -138,23 +138,45 @@ test.describe("home: hero", () => {
     expect(visible.replace(/\s+/g, " ").trim()).toBe("Creatividad que transforma marcas.");
   });
 
-  test("desktop: el abanico se abre y el showreel crece al centro", async ({ page }, testInfo) => {
+  const scrollHero = async (page: Page, fraction: number) => {
+    await page.evaluate((f) => {
+      const hero = document.querySelector("#hero")!;
+      const end = hero.getBoundingClientRect().bottom + scrollY - innerHeight;
+      window.scrollTo({ top: end * f, behavior: "instant" });
+    }, fraction);
+    await page.waitForTimeout(450);
+  };
+  const angle = (page: Page) =>
+    page.locator("[data-hero-gallery]").evaluate((el) => {
+      const m = new DOMMatrix(getComputedStyle(el).transform);
+      return (Math.atan2(m.b, m.a) * 180) / Math.PI;
+    });
+  const rowX = (page: Page, row: string) =>
+    page
+      .locator(`[data-hero-row="${row}"]`)
+      .evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).e);
+
+  test("desktop: la galería inclinada se endereza y sus filas corren en sentidos opuestos", async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== "desktop");
     await page.goto("/");
     await page.waitForSelector("html[data-scroll-theme]", { state: "attached" });
-    await expect(page.locator("[data-hero-fan]")).toHaveCount(4);
-    await expect.poll(() => reelScale(page)).toBeLessThan(0.5);
+    expect(await angle(page)).toBeLessThan(-4);
+    const a0 = await rowX(page, "a");
+    const b0 = await rowX(page, "b");
 
-    const end = await page
-      .locator("#hero")
-      .evaluate((el) => el.getBoundingClientRect().bottom + scrollY - innerHeight);
-    await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), end);
+    await scrollHero(page, 0.5);
+    expect(Math.abs(await angle(page))).toBeLessThan(1);
+    expect(await rowX(page, "a")).toBeLessThan(a0 - 50);
+    expect(await rowX(page, "b")).toBeGreaterThan(b0 + 50);
+  });
+
+  test("desktop: el showreel toma la pantalla al final del hero", async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== "desktop");
+    await page.goto("/");
+    await page.waitForSelector("html[data-scroll-theme]", { state: "attached" });
+    await expect.poll(() => reelScale(page)).toBeLessThan(0.5);
+    await scrollHero(page, 1);
     await expect.poll(() => reelScale(page), { timeout: 4_000 }).toBeGreaterThan(0.95);
-    const fanOpacity = await page
-      .locator("[data-hero-fan]")
-      .first()
-      .evaluate((el) => Number(getComputedStyle(el).opacity));
-    expect(fanOpacity).toBeLessThan(0.1);
   });
 
   test("mobile y reduced motion: sin pin y con el showreel completo", async ({ page }) => {
@@ -164,8 +186,18 @@ test.describe("home: hero", () => {
     const ratio = await page
       .locator("#hero")
       .evaluate((el) => el.getBoundingClientRect().height / innerHeight);
-    expect(ratio).toBeLessThan(1.9);
+    expect(ratio).toBeLessThan(2.6);
     expect(await reelScale(page)).toBeCloseTo(1, 2);
+  });
+
+  test("la galería es decorativa: no repite imágenes para lectores de pantalla", async ({ page }) => {
+    await page.goto("/");
+    const hidden = await page
+      .locator("[data-hero-gallery]")
+      .evaluate((el) => el.closest('[aria-hidden="true"]') !== null);
+    expect(hidden).toBe(true);
+    // y no aporta imágenes al árbol de accesibilidad
+    await expect(page.locator("#hero").getByRole("img")).toHaveCount(0);
   });
 });
 
@@ -219,16 +251,25 @@ test.describe("home: hero interactivo", () => {
     await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
   });
 
-  test("desktop: las cards del abanico se inclinan en 3D al pasar el mouse", async ({ page }, testInfo) => {
+  test("desktop: las cards de la galería se inclinan en 3D al pasar el mouse", async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== "desktop");
     await page.goto("/");
     await page.waitForSelector("html[data-scroll-theme]", { state: "attached" });
     await page.waitForTimeout(1800);
-    const card = page.locator("[data-tilt-card]").nth(1);
+    // la primera card cuyo centro horizontal y parte superior estén en pantalla
+    const index = await page.locator("[data-tilt-card]").evaluateAll((els) =>
+      els.findIndex((el) => {
+        const r = el.getBoundingClientRect();
+        const cx = r.left + r.width / 2;
+        return cx > 200 && cx < innerWidth - 200 && r.top > 0 && r.top < innerHeight - 120;
+      }),
+    );
+    expect(index).toBeGreaterThanOrEqual(0);
+    const card = page.locator("[data-tilt-card]").nth(index);
     const box = await card.boundingBox();
-    const y = Math.min(box!.y + box!.height * 0.25, 860);
-    await page.mouse.move(box!.x + box!.width * 0.2, y);
-    await page.mouse.move(box!.x + box!.width * 0.25, y);
+    const y = Math.min(box!.y + 60, 860);
+    await page.mouse.move(box!.x + box!.width * 0.4, y);
+    await page.mouse.move(box!.x + box!.width * 0.45, y);
     await expect
       .poll(() => card.evaluate((el) => getComputedStyle(el).transform))
       .not.toBe("none");
