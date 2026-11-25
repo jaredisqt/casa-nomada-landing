@@ -138,3 +138,35 @@ test.describe("home: conócenos", () => {
     expect(late).toBeGreaterThan(early);
   });
 });
+
+test.describe("home: marquee", () => {
+  test("se puede pausar y la animación se detiene", async ({ page }) => {
+    await page.goto("/");
+    const button = page.getByRole("button", { name: "Pausar animación" });
+    await expect(button).toHaveAttribute("aria-pressed", "false");
+    await button.click();
+    await expect(button).toHaveAttribute("aria-pressed", "true");
+    const track = page.locator("[data-marquee-track]").first();
+    const a = await track.evaluate((el) => getComputedStyle(el).transform);
+    await page.waitForTimeout(600);
+    const b = await track.evaluate((el) => getComputedStyle(el).transform);
+    expect(a).toBe(b);
+  });
+
+  test("el marquee avanza solo cuando no está pausado", async ({ page }) => {
+    await page.goto("/");
+    const track = page.locator("[data-marquee-track]").first();
+    // scrollIntoViewIfNeeded espera estabilidad; un marquee nunca está quieto
+    await track.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+    await page.waitForTimeout(200);
+    const a =await track.evaluate((el) => getComputedStyle(el).transform);
+    await page.waitForTimeout(600);
+    const b = await track.evaluate((el) => getComputedStyle(el).transform);
+    expect(a).not.toBe(b);
+  });
+
+  test("los logos siguen siendo accesibles una sola vez", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByRole("img", { name: "Laut", exact: true })).toHaveCount(1);
+  });
+});

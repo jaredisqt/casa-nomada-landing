@@ -242,6 +242,12 @@ body {
   }
 }
 
+/* Marquee de servicios: palabras alternas en contorno */
+.marquee-outline {
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--text-primary);
+}
+
 /* Hero: palabra monumental en contorno (decorativa) */
 .hero-outline {
   color: transparent;

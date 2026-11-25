@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 
-const COLLABORATORS = [
+export const COLLABORATORS = [
   { id: "2ndfloor", name: "2nd Floor", src: "/cases/logos/2ndfloor-logo.png" },
   { id: "715", name: "715", src: "/cases/logos/715-logo.png" },
   { id: "laut", name: "Laut", src: "/cases/logos/laut-logo.png" },
