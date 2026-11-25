@@ -86,9 +86,6 @@ export default function Hero() {
         ref={stageRef}
         className="hero-pin-stage relative w-full flex flex-col pt-8 sm:pt-10 lg:pt-10 pb-14 md:pb-0 overflow-hidden"
       >
-        {/* Resplandor que sigue al cursor */}
-        <div className="hero-cursor-glow" aria-hidden="true" />
-
         {/* Glows de acento */}
         <div
           className="absolute top-[4%] left-1/2 -translate-x-1/2 w-[760px] h-[420px] rounded-full bg-[var(--accent)]/[0.06] blur-[140px] pointer-events-none"

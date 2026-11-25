@@ -13,7 +13,7 @@ interface Options {
 }
 
 /** Fracción del camino al objetivo que recorre cada letra por frame (suavizado). */
-const EASE = 0.2;
+const EASE = 0.5;
 /**
  * Niveles de intensidad. Cada combinación wght/wdth distinta crea una instancia
  * nueva de la fuente variable (y vuelve a dar forma a los glifos); con valores
