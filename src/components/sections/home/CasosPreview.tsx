@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { m, useMotionValue, useScroll, useTransform } from "framer-motion";
 import { useCallback, useEffect, useRef, useState } from "react";
 import LazyVideo from "@/components/ui/LazyVideo";
@@ -178,7 +178,7 @@ export default function CasosPreview() {
                   data-cursor="Ver caso"
                   className="group block"
                 >
-                  <div className="relative w-full aspect-[4/3] lg:aspect-auto lg:h-[44vh] lg:min-h-[260px] lg:max-h-[420px] rounded-2xl lg:rounded-3xl overflow-hidden mb-4bg-[var(--bg-secondary)] border border-[var(--border)]">
+                  <div className="relative w-full aspect-[4/3] lg:aspect-auto lg:h-[44vh] lg:min-h-[260px] lg:max-h-[420px] rounded-2xl lg:rounded-3xl overflow-hidden mb-5 lg:mb-7 bg-[var(--bg-secondary)] border border-[var(--border)]">
                     {study.mediaType === "video" ? (
                       <LazyVideo
                         src={study.mediaSrc}
@@ -207,16 +207,18 @@ export default function CasosPreview() {
                     </div>
                   </div>
 
-                  <div className="flex items-start justify-between">
+                  <div className="flex items-start justify-between gap-4 px-1">
                     <div>
-                      <p className="text-[10px] sm:text-xs font-medium uppercase tracking-[0.2em] text-[var(--text-muted)] mb-1.5">
+                      <p className="text-[11px] sm:text-xs font-medium uppercase tracking-[0.2em] text-[var(--text-muted)] mb-2">
                         {study.category}
                       </p>
-                      <h3 className="font-bricolage font-bold text-xl lg:text-2xl text-[var(--text-primary)]">
+                      <h3 className="font-bricolage font-extrabold text-2xl lg:text-3xl tracking-tight text-[var(--text-primary)]">
                         {study.title}
                       </h3>
                     </div>
-                    <ArrowRight className="w-5 h-5 text-[var(--text-muted)] group-hover:text-[var(--text-primary)] group-hover:translate-x-1 transition-[color,translate] duration-300 mt-1 flex-shrink-0" />
+                    <span className="mt-1 flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full border border-[var(--border)] text-[var(--text-primary)] transition-colors duration-300 group-hover:border-[var(--text-primary)] group-hover:bg-[var(--text-primary)] group-hover:text-[var(--bg-primary)]">
+                      <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+                    </span>
                   </div>
                 </Link>
               </div>
