@@ -283,38 +283,136 @@ body {
   -webkit-text-stroke: 1.5px var(--text-primary);
 }
 
-/* Hero: palabra monumental en contorno (decorativa) */
-.hero-outline {
-  color: transparent;
-  -webkit-text-stroke: 1.5px color-mix(in srgb, var(--text-primary) 14%, transparent);
+/* ─── Hero: abanico de cards + showreel que crece al centro ───
+   Por defecto (mobile, reduced motion o sin scroll-driven animations): flujo
+   normal, showreel completo y grid 2x2. Con md+ y movimiento permitido, el
+   escenario se fija (sticky) durante 135vh de scroll y una sola línea de tiempo
+   scroll(root) abre las cards como un telón mientras el showreel crece.
+   scroll(root) es correcto porque el hero está al inicio del documento. */
+.hero-fan,
+.hero-reel-badge {
+  display: none;
 }
 
-/* Hero: cada plano sale a distinta velocidad durante los primeros 100vh.
-   scroll(root) es correcto porque el hero está al inicio del documento. */
-@media (prefers-reduced-motion: no-preference) {
+@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
   @supports ((animation-timeline: scroll()) and (animation-range: 0% 100%)) {
-    @keyframes hero-plane {
-      to {
-        transform: translate3d(0, var(--hero-shift, 0), 0) scale(var(--hero-scale, 1));
-        opacity: var(--hero-opacity, 1);
+    @keyframes hero-copy-out {
+      0% {
+        transform: none;
+        opacity: 1;
+        animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+      }
+      51%, 100% { transform: translateY(-85px) scale(0.96); opacity: 0; }
+    }
+
+    @keyframes hero-fan-part {
+      0% {
+        transform: translate(var(--fx0), var(--fy0)) rotate(var(--fr0)) scale(var(--fs0));
+        opacity: 1;
+        animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+      }
+      73%, 100% {
+        transform: translate(var(--fx1), var(--fy1)) rotate(var(--fr1)) scale(0.84);
+        opacity: 0;
       }
     }
 
-    .hero-plane {
-      animation: hero-plane linear both;
+    @keyframes hero-reel-grow {
+      0% {
+        transform: translateY(calc((100svh - 5.5rem) * 0.34)) scale(0.34);
+        animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+      }
+      84%, 100% { transform: none; }
+    }
+
+    @keyframes hero-badge-out {
+      0%, 16% { opacity: 1; transform: none; }
+      45%, 100% { opacity: 0; transform: scale(0.85); }
+    }
+
+    @keyframes hero-caption-in {
+      0%, 59% { opacity: 0; transform: translateY(24px); }
+      95%, 100% { opacity: 1; transform: none; }
+    }
+
+    .hero-pin { height: calc(100svh - 5.5rem + 135vh); }
+    .hero-pin-stage {
+      position: sticky;
+      top: 5.5rem;
+      height: calc(100svh - 5.5rem);
+    }
+    .hero-deck { position: absolute; inset: 0; margin-top: 0; }
+    .hero-fan { display: block; }
+    .hero-reel-badge { display: inline-flex; }
+    .hero-grid { display: none; }
+
+    .hero-copy {
+      animation: hero-copy-out linear both;
       animation-timeline: scroll(root);
-      animation-range: 0px 100vh;
+      animation-range: 0 135vh;
+    }
+    .hero-fan {
+      animation: hero-fan-part linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 135vh;
+    }
+    .hero-reel {
+      animation: hero-reel-grow linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 135vh;
+    }
+    .hero-reel-badge {
+      animation: hero-badge-out linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 135vh;
+    }
+    .hero-reel-caption {
+      animation: hero-caption-in linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 135vh;
     }
   }
 }
 
-/* Hero: profundidad al mover el mouse. Usa `translate` (propiedad individual)
-   para componer con el `transform` del scroll sin pisarlo. */
+/* Animaciones continuas del hero (decorativas) */
+@keyframes hero-wave {
+  from { transform: translateY(0) rotate(0deg); }
+  to { transform: translateY(-12px) rotate(var(--wave-rot, 1.5deg)); }
+}
+@keyframes hero-ken-burns {
+  from { transform: scale(1); }
+  to { transform: scale(1.09); }
+}
+@keyframes slow-spin { to { transform: rotate(360deg); } }
+@keyframes slow-spin-reverse { to { transform: rotate(-360deg); } }
+@keyframes svg-draw { to { stroke-dashoffset: 0; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-wave {
+    animation: hero-wave 2.6s ease-in-out infinite alternate;
+    animation-delay: var(--wave-delay, 0s);
+  }
+  .hero-ken-burns {
+    animation: hero-ken-burns 7.5s ease-in-out infinite alternate;
+    animation-delay: var(--kb-delay, 0s);
+  }
+  .animate-slow-spin { animation: slow-spin 28s linear infinite; }
+  .animate-slow-spin-reverse { animation: slow-spin-reverse 36s linear infinite; }
+  .svg-draw-path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: svg-draw 2.2s cubic-bezier(0.16, 1, 0.3, 1) 0.35s forwards;
+  }
+}
+
+/* Hero: inclinación de las cards con el mouse. Usa `translate`/`rotate`
+   (propiedades individuales) para no pisar el transform de las animaciones. */
 @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
-  .hero-depth {
+  .hero-tilt {
     translate:
-      calc(var(--px, 0) * var(--depth, 0) * 1px)
-      calc(var(--py, 0) * var(--depth, 0) * 1px);
-    transition: translate 600ms cubic-bezier(0.16, 1, 0.3, 1);
+      calc(var(--px, 0) * 18px * var(--depth, 1))
+      calc(var(--py, 0) * 9px * var(--depth, 1));
+    rotate: calc(var(--px, 0) * 2.2deg * var(--depth, 1));
+    transition: translate 550ms cubic-bezier(0.16, 1, 0.3, 1), rotate 550ms cubic-bezier(0.16, 1, 0.3, 1);
   }
 }

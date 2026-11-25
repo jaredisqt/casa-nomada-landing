@@ -110,29 +110,50 @@ test.describe("home: progreso", () => {
 });
 
 test.describe("home: hero", () => {
-  test("las capas del hero se desplazan a distinta velocidad", async ({ page }, testInfo) => {
-    test.skip(testInfo.project.name !== "desktop");
+  const reelScale = (page: Page) =>
+    page
+      .locator("[data-hero-reel]")
+      .evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).a);
+
+  test("el titular es accesible como una sola frase", async ({ page }) => {
     await page.goto("/");
-    const planes = page.locator("[data-hero-plane]");
-    await expect(planes).toHaveCount(4);
-    await page.evaluate(() => window.scrollTo({ top: 450, behavior: "instant" }));
-    await page.waitForTimeout(300);
-    const ys = await planes.evaluateAll((els) =>
-      els.map((el) => new DOMMatrix(getComputedStyle(el).transform).f),
-    );
-    expect(new Set(ys.map((y) => Math.round(y))).size).toBeGreaterThan(2);
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Creatividad que transforma marcas." }),
+    ).toBeVisible();
+    await expect(page.getByRole("link", { name: "Iniciar proyecto" })).toBeVisible();
+    // el texto visible conserva los espacios entre palabras (las letras van en spans)
+    const visible = await page.locator("h1").evaluate((el) => (el as HTMLElement).innerText);
+    expect(visible.replace(/\s+/g, " ").trim()).toBe("Creatividad que transforma marcas.");
   });
 
-  test("con reduced motion las capas no se mueven", async ({ page }) => {
+  test("desktop: el abanico se abre y el showreel crece al centro", async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== "desktop");
+    await page.goto("/");
+    await page.waitForSelector("html[data-scroll-theme]", { state: "attached" });
+    await expect(page.locator("[data-hero-fan]")).toHaveCount(4);
+    await expect.poll(() => reelScale(page)).toBeLessThan(0.5);
+
+    const end = await page
+      .locator("#hero")
+      .evaluate((el) => el.getBoundingClientRect().bottom + scrollY - innerHeight);
+    await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), end);
+    await expect.poll(() => reelScale(page), { timeout: 4_000 }).toBeGreaterThan(0.95);
+    const fanOpacity = await page
+      .locator("[data-hero-fan]")
+      .first()
+      .evaluate((el) => Number(getComputedStyle(el).opacity));
+    expect(fanOpacity).toBeLessThan(0.1);
+  });
+
+  test("mobile y reduced motion: sin pin y con el showreel completo", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/");
-    const planes = page.locator("[data-hero-plane]");
-    await expect(planes).toHaveCount(4);
-    const names = await planes.evaluateAll((els) =>
-      els.map((el) => getComputedStyle(el).animationName),
-    );
-    expect(names.every((n) => n === "none")).toBe(true);
-    await expect(page.getByRole("link", { name: "Iniciar proyecto" })).toBeVisible();
+    await page.waitForSelector("html[data-scroll-theme]", { state: "attached" });
+    const ratio = await page
+      .locator("#hero")
+      .evaluate((el) => el.getBoundingClientRect().height / innerHeight);
+    expect(ratio).toBeLessThan(1.9);
+    expect(await reelScale(page)).toBeCloseTo(1, 2);
   });
 });
 

@@ -1,73 +1,115 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
-import { useRef } from "react";
-import { ArrowRight } from "lucide-react";
-import { m } from "framer-motion";
-import { InteractiveImageAccordion } from "@/components/ui/interactive-image-accordion";
+import { Fragment, useRef, type CSSProperties } from "react";
+import { ArrowDownRight, ArrowRight, Sparkles } from "lucide-react";
+import { m, type Variants } from "framer-motion";
 import { Magnetic } from "@/components/motion/Magnetic";
 import { usePointerParallax } from "@/components/motion/usePointerParallax";
 
-const titleLines = [
-  { text: "Creatividad", highlight: false },
-  { text: "que transforma", highlight: false },
-  { text: "marcas.", highlight: true },
+const TITLE = "Creatividad que transforma marcas.";
+
+const TITLE_LINES = [
+  { text: "Creatividad", align: "lg:text-left lg:pl-[2%]", italic: false, accent: false },
+  { text: "que transforma", align: "lg:text-center", italic: false, accent: false },
+  { text: "marcas.", align: "lg:text-right lg:pr-[6%]", italic: true, accent: true },
+] as const;
+
+interface FanCard {
+  id: string;
+  src: string;
+  index: string;
+  tag: string;
+  zClass: string;
+  /** Abanico cerrado (scroll = 0) */
+  from: { x: number; y: number; rotate: number; scale: number };
+  /** Telón abierto (al terminar el pin) */
+  to: { x: number; y: number; rotate: number };
+  /** Multiplicador de la inclinación con el mouse */
+  depth: number;
+}
+
+const FAN_CARDS: FanCard[] = [
+  {
+    id: "estrategia",
+    src: "/work-media/work-1.jpg",
+    index: "01",
+    tag: "Estrategia",
+    zClass: "z-10",
+    from: { x: -178, y: 48, rotate: -10, scale: 0.9 },
+    to: { x: -320, y: 18, rotate: -22 },
+    depth: 1.35,
+  },
+  {
+    id: "contenido",
+    src: "/work-media/work-2.jpg",
+    index: "02",
+    tag: "Contenido",
+    zClass: "z-20",
+    from: { x: -96, y: 34, rotate: -4.5, scale: 0.95 },
+    to: { x: -220, y: 8, rotate: -14 },
+    depth: 0.9,
+  },
+  {
+    id: "arte",
+    src: "/work-media/work-5.jpg",
+    index: "03",
+    tag: "Dirección de Arte",
+    zClass: "z-20",
+    from: { x: 96, y: 34, rotate: 4.5, scale: 0.95 },
+    to: { x: 220, y: 8, rotate: 14 },
+    depth: 0.9,
+  },
+  {
+    id: "identidad",
+    src: "/work-media/work-6.jpg",
+    index: "04",
+    tag: "Identidad",
+    zClass: "z-10",
+    from: { x: 178, y: 48, rotate: 10, scale: 0.9 },
+    to: { x: 320, y: 18, rotate: 22 },
+    depth: 1.35,
+  },
 ];
 
-/* ─── Framer Motion variants ─── */
-const containerVariants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.15,
-      delayChildren: 0.1,
-    },
-  },
+/* Ola: las cards centrales empiezan primero (stagger "from center") */
+const WAVE_DELAYS = [0.3, 0, 0, 0.3];
+
+const fanVars = (card: FanCard, i: number) =>
+  ({
+    "--fx0": `${card.from.x}%`,
+    "--fy0": `${card.from.y}%`,
+    "--fr0": `${card.from.rotate}deg`,
+    "--fs0": card.from.scale,
+    "--fx1": `${card.to.x}%`,
+    "--fy1": `${card.to.y}%`,
+    "--fr1": `${card.to.rotate}deg`,
+    "--wave-delay": `${WAVE_DELAYS[i]}s`,
+    "--wave-rot": i % 2 === 0 ? "1.5deg" : "-1.5deg",
+    "--kb-delay": `${i * 0.8}s`,
+  }) as CSSProperties;
+
+/* ─── Entrada (Framer Motion) ─── */
+const EASE = [0.22, 1, 0.36, 1] as const;
+
+const headingVariants: Variants = {
+  hidden: {},
+  visible: { transition: { staggerChildren: 0.013, delayChildren: 0.1 } },
 };
 
-const lineVariants = {
-  hidden: { y: "110%", opacity: 0 },
-  visible: {
-    y: "0%",
-    opacity: 1,
-    transition: { duration: 1.0, ease: [0.16, 1, 0.3, 1] as const },
-  },
+const charVariants: Variants = {
+  hidden: { y: "115%", rotate: 3, opacity: 0 },
+  visible: { y: "0%", rotate: 0, opacity: 1, transition: { duration: 0.9, ease: EASE } },
 };
 
-const fadeUpVariants = {
-  hidden: { y: 30, opacity: 0 },
-  visible: {
+const metaVariants: Variants = {
+  hidden: { y: 16, opacity: 0 },
+  visible: (i: number) => ({
     y: 0,
     opacity: 1,
-    transition: { duration: 0.8, ease: [0.16, 1, 0.3, 1] as const },
-  },
-};
-
-const descriptionWords =
-  "Una célula creativa basada en Villahermosa y Monterrey, estructurando marcas de hospitalidad y comercio premium.".split(
-    " "
-  );
-
-const wordContainerVariants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.03,
-      delayChildren: 0.5,
-    },
-  },
-};
-
-const wordVariants = {
-  hidden: { opacity: 0, y: 12, filter: "blur(4px)" },
-  visible: {
-    opacity: 1,
-    y: 0,
-    filter: "blur(0px)",
-    transition: { duration: 0.5, ease: [0.16, 1, 0.3, 1] as const },
-  },
+    transition: { duration: 0.6, delay: 0.55 + i * 0.07, ease: EASE },
+  }),
 };
 
 export default function Hero() {
@@ -77,107 +119,290 @@ export default function Hero() {
   return (
     <section
       ref={sectionRef}
+      id="hero"
       data-theme-section="light"
-      className="relative w-full min-h-[calc(100svh-5.5rem-env(safe-area-inset-top,_0px))] flex items-center py-8 lg:py-0 overflow-clip"
+      className="hero-pin relative w-full overflow-x-clip"
     >
-      {/* Plano 0 (fondo): palabra monumental, la más lenta y opuesta al mouse */}
-      <div
-        data-hero-plane
-        aria-hidden="true"
-        className="hero-plane hero-depth pointer-events-none absolute inset-x-0 bottom-[-3vw] select-none text-center [--hero-shift:28vh] [--depth:-18]"
-      >
-        <span className="hero-outline font-bricolage font-extrabold leading-none tracking-tighter text-[24vw]">
-          Nómada
-        </span>
-      </div>
+      <div className="hero-pin-stage relative w-full flex flex-col justify-start pt-4 sm:pt-6 pb-12 md:pb-0 overflow-hidden">
+        {/* Glows de acento */}
+        <div
+          className="absolute top-[6%] right-[-8%] w-[520px] h-[520px] rounded-full bg-[var(--accent)]/[0.05] blur-[130px] pointer-events-none"
+          aria-hidden="true"
+        />
+        <div
+          className="absolute top-[36%] left-[-10%] w-[420px] h-[420px] rounded-full bg-[var(--accent)]/[0.04] blur-[110px] pointer-events-none"
+          aria-hidden="true"
+        />
 
-      {/* Plano 1: glows de acento */}
-      <div
-        data-hero-plane
-        aria-hidden="true"
-        className="hero-plane hero-depth pointer-events-none absolute inset-0 [--hero-shift:14vh] [--depth:-8]"
-      >
-        <div className="absolute top-[20%] right-[-5%] w-[500px] h-[500px] rounded-full bg-[var(--accent)]/[0.04] blur-[120px]" />
-        <div className="absolute bottom-[10%] left-[-10%] w-[400px] h-[400px] rounded-full bg-[var(--accent)]/[0.03] blur-[100px]" />
-      </div>
+        {/* Cintas orbitales que se dibujan */}
+        <m.svg
+          viewBox="0 0 1200 620"
+          fill="none"
+          aria-hidden="true"
+          initial={{ opacity: 0, scale: 0.85 }}
+          animate={{ opacity: 0.7, scale: 1 }}
+          transition={{ duration: 1, delay: 0.4, ease: EASE }}
+          className="pointer-events-none absolute inset-x-0 top-4 w-full h-[430px] z-0"
+        >
+          <path
+            d="M -60 420 C 260 80, 790 520, 1260 100"
+            stroke="var(--accent)"
+            strokeOpacity="0.16"
+            strokeWidth="1.25"
+            pathLength={1}
+            className="svg-draw-path"
+          />
+          <path
+            d="M 80 40 C 420 360, 860 -40, 1240 360"
+            stroke="var(--text-primary)"
+            strokeOpacity="0.07"
+            strokeWidth="1"
+            strokeDasharray="6 8"
+          />
+          <ellipse
+            cx="930"
+            cy="195"
+            rx="170"
+            ry="64"
+            transform="rotate(-16 930 195)"
+            stroke="var(--accent)"
+            strokeOpacity="0.2"
+            strokeWidth="1.15"
+            pathLength={1}
+            className="svg-draw-path"
+          />
+        </m.svg>
 
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl relative z-10">
-        <div className="flex flex-col lg:flex-row items-center justify-between gap-12 lg:gap-8 min-h-[85vh]">
-          {/* Plano 2: texto. Sale hacia arriba, se atenúa y se reduce */}
-          <div
-            data-hero-plane
-            className="hero-plane hero-depth w-full lg:w-1/2 relative z-20 flex flex-col justify-center text-center lg:text-left mt-10 lg:mt-0 [--hero-shift:-6vh] [--hero-opacity:0.15] [--hero-scale:0.96] [--depth:4]"
-          >
-            <m.div variants={containerVariants} initial="hidden" animate="visible">
-              {/* Main headline */}
-              <h1 className="font-bricolage font-extrabold text-5xl sm:text-6xl md:text-7xl lg:text-[5rem] xl:text-[6rem] tracking-tighter text-[var(--text-primary)] leading-[0.95] mb-8">
-                {titleLines.map((line, index) => (
-                  <span key={index} className="block overflow-hidden py-1">
-                    <m.span
-                      variants={lineVariants}
-                      className={`block ${line.highlight ? "text-[var(--accent)] italic" : ""}`}
-                    >
-                      {line.text}
-                    </m.span>
-                  </span>
-                ))}
-              </h1>
-
-              {/* Staggered word-by-word description */}
-              <m.p
-                variants={wordContainerVariants}
-                initial="hidden"
-                animate="visible"
-                className="text-base sm:text-lg md:text-xl text-[var(--text-secondary)] max-w-xl mx-auto lg:mx-0 leading-relaxed mb-10"
-              >
-                {descriptionWords.map((word, i) => (
-                  <m.span key={i} variants={wordVariants} className="inline-block mr-[0.3em]">
-                    {word}
-                  </m.span>
-                ))}
-              </m.p>
-
-              {/* CTAs magnéticos */}
-              <m.div
-                variants={fadeUpVariants}
-                className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start sm:items-center"
-              >
-                <Magnetic className="flex sm:inline-flex">
-                  <Link
-                    href="/contacto"
-                    className="w-full inline-flex items-center justify-center gap-3 bg-[var(--accent)] text-white px-8 py-4 rounded-full font-medium hover:brightness-110 hover:shadow-lg hover:shadow-[var(--accent)]/20 transition-[filter,box-shadow] duration-300 group"
-                  >
-                    Iniciar proyecto
-                    <ArrowRight className="w-5 h-5 group-hover:translate-x-1.5 transition-transform duration-300" />
-                  </Link>
-                </Magnetic>
-
-                <Magnetic className="flex sm:inline-flex" strength={0.2}>
-                  <Link
-                    href="/clientes"
-                    className="w-full inline-flex items-center justify-center px-8 py-4 rounded-full font-medium text-[var(--text-primary)] border border-[var(--border)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors duration-300"
-                  >
-                    Ver portafolio
-                  </Link>
-                </Magnetic>
-              </m.div>
-            </m.div>
-          </div>
-
-          {/* Plano 3 (frente): galería. Sale más rápido que el texto */}
-          <div
-            data-hero-plane
-            className="hero-plane hero-depth w-full lg:w-1/2 flex justify-center lg:justify-end mt-8 lg:mt-0 [--hero-shift:-16vh] [--depth:12]"
-          >
-            <m.div
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 1.0, delay: 0.5, ease: [0.16, 1, 0.3, 1] }}
-              className="w-full max-w-[500px] lg:max-w-none"
+        {/* Sello giratorio del estudio */}
+        <m.div
+          aria-hidden="true"
+          initial={{ opacity: 0, scale: 0.85 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 1, delay: 0.5, ease: EASE }}
+          className="hidden lg:flex absolute top-14 right-[5%] xl:right-[7%] w-28 h-28 items-center justify-center pointer-events-none z-10"
+        >
+          <div className="absolute inset-0 rounded-full border border-dashed border-[var(--accent)]/25 animate-slow-spin-reverse" />
+          <div className="absolute inset-2.5 rounded-full border border-[var(--border)] bg-[var(--bg-primary)]/55 backdrop-blur-xs" />
+          <svg viewBox="0 0 160 160" className="w-full h-full animate-slow-spin">
+            <defs>
+              <path
+                id="casa-nomada-seal-path"
+                d="M 80,80 m -56,0 a 56,56 0 1,1 112,0 a 56,56 0 1,1 -112,0"
+              />
+            </defs>
+            <text
+              fill="var(--text-primary)"
+              fillOpacity="0.65"
+              fontSize="9.5"
+              fontWeight="600"
+              letterSpacing="3.1px"
             >
-              <InteractiveImageAccordion />
+              <textPath href="#casa-nomada-seal-path" startOffset="0%">
+                CASA NÓMADA · DIRECCIÓN DE ARTE ·
+              </textPath>
+            </text>
+          </svg>
+          <svg viewBox="0 0 32 32" fill="none" className="absolute w-4 h-4 text-[var(--accent)]">
+            <path
+              d="M16 2V30M2 16H30M6.1 6.1L25.9 25.9M25.9 6.1L6.1 25.9"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+            />
+            <circle cx="16" cy="16" r="3" fill="var(--bg-primary)" stroke="currentColor" strokeWidth="1.5" />
+          </svg>
+        </m.div>
+
+        {/* ─── Copy editorial (se eleva y desvanece al crecer el showreel) ─── */}
+        <div className="hero-copy container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl relative z-20 pt-4 lg:pt-8">
+          <m.h1
+            aria-label={TITLE}
+            variants={headingVariants}
+            initial="hidden"
+            animate="visible"
+            className="font-bricolage font-extrabold text-[clamp(2.35rem,5.4vw,5.15rem)] tracking-[-0.04em] text-[var(--text-primary)] leading-[0.92] select-none max-w-6xl mx-auto"
+          >
+            {TITLE_LINES.map((line) => (
+              <span
+                key={line.text}
+                aria-hidden="true"
+                className={`block overflow-hidden py-[0.03em] ${line.align}`}
+              >
+                <span
+                  className={`inline-block ${line.italic ? "italic font-light" : ""} ${
+                    line.accent ? "text-[var(--accent)]" : ""
+                  }`}
+                >
+                  {line.text.split(" ").map((word, w, words) => (
+                    <Fragment key={w}>
+                      <span className="inline-block whitespace-nowrap">
+                        {Array.from(word).map((char, c) => (
+                          <m.span key={c} variants={charVariants} className="inline-block">
+                            {char}
+                          </m.span>
+                        ))}
+                      </span>
+                      {/* el espacio va fuera del inline-block: dentro se colapsa */}
+                      {w < words.length - 1 ? " " : null}
+                    </Fragment>
+                  ))}
+                </span>
+              </span>
+            ))}
+          </m.h1>
+
+          <div className="mt-6 lg:mt-8 max-w-6xl mx-auto flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+            <m.p
+              custom={0}
+              variants={metaVariants}
+              initial="hidden"
+              animate="visible"
+              className="text-sm sm:text-base lg:text-lg text-[var(--text-secondary)] leading-relaxed max-w-xl"
+            >
+              Una célula creativa basada en{" "}
+              <span className="text-[var(--text-primary)] font-medium">Villahermosa y Monterrey</span>,
+              estructurando marcas de hospitalidad y comercio premium.
+            </m.p>
+
+            <m.div
+              custom={1}
+              variants={metaVariants}
+              initial="hidden"
+              animate="visible"
+              className="flex flex-wrap items-center gap-3 flex-shrink-0"
+            >
+              <Magnetic className="inline-flex">
+                <Link
+                  href="/contacto"
+                  className="inline-flex items-center justify-center gap-2.5 bg-[var(--accent)] text-white px-6 py-3 rounded-full text-sm font-medium hover:brightness-110 hover:shadow-lg hover:shadow-[var(--accent)]/20 transition-[filter,box-shadow] duration-300 group"
+                >
+                  Iniciar proyecto
+                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform duration-300" />
+                </Link>
+              </Magnetic>
+
+              <Magnetic className="inline-flex" strength={0.2}>
+                <Link
+                  href="/clientes"
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full text-sm font-medium text-[var(--text-primary)] border border-[var(--border)] bg-white/75 backdrop-blur-sm hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors duration-300"
+                >
+                  Ver portafolio
+                  <ArrowDownRight className="w-4 h-4" />
+                </Link>
+              </Magnetic>
             </m.div>
           </div>
+        </div>
+
+        {/* ─── Abanico de 4 cards + showreel central ─── */}
+        <m.div
+          initial={{ y: 56, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          transition={{ duration: 0.9, delay: 0.75, ease: EASE }}
+          className="hero-deck relative mt-10 z-30 pointer-events-none flex items-center justify-center"
+        >
+          <div className="absolute inset-x-0 bottom-0 h-[340px] pointer-events-none" aria-hidden="true">
+            {FAN_CARDS.map((card, i) => (
+              <div
+                key={card.id}
+                data-hero-fan
+                style={fanVars(card, i)}
+                className={`hero-fan absolute bottom-0 left-0 right-0 mx-auto w-48 lg:w-56 xl:w-64 aspect-[4/5] ${card.zClass}`}
+              >
+                <div className="hero-wave w-full h-full">
+                  <div
+                    style={{ "--depth": card.depth } as CSSProperties}
+                    className="hero-tilt relative w-full h-full rounded-3xl overflow-hidden border-2 border-white/90 bg-[var(--bg-secondary)] shadow-2xl shadow-black/15"
+                  >
+                    <Image
+                      src={card.src}
+                      alt=""
+                      fill
+                      sizes="260px"
+                      loading="eager"
+                      className="hero-ken-burns object-cover"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
+                    <div className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-black/50 backdrop-blur-md text-[10px] font-mono text-white/90 border border-white/15">
+                      /{card.index}
+                    </div>
+                    <div className="absolute inset-x-0 bottom-0 p-4 text-white">
+                      <span className="font-bricolage font-bold text-sm lg:text-base tracking-tight">
+                        {card.tag}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-6xl w-full flex items-center justify-center">
+            <div
+              data-hero-reel
+              className="hero-reel relative z-30 w-full aspect-[16/10] sm:aspect-[16/9] md:aspect-auto md:h-[min(74vh,600px)] rounded-3xl lg:rounded-[2.25rem] overflow-hidden border-2 border-white/95 bg-[var(--bg-secondary)] shadow-2xl shadow-black/25 pointer-events-auto"
+            >
+              <video
+                src="/work-media/work-8.mp4"
+                poster="/work-media/work-8.png"
+                aria-label="Showreel de proyectos de Casa Nómada"
+                autoPlay
+                loop
+                muted
+                playsInline
+                preload="metadata"
+                className="absolute inset-0 w-full h-full object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-black/10 pointer-events-none" />
+
+              {/* Badge visible con el abanico cerrado */}
+              <div className="hero-reel-badge absolute top-6 inset-x-0 mx-auto w-max items-center gap-2.5 px-5 py-2 rounded-full bg-black/65 backdrop-blur-md border border-white/25 text-white z-20 shadow-lg">
+                <span className="w-2.5 h-2.5 rounded-full bg-[#6EE7B7] animate-pulse motion-reduce:animate-none" />
+                <span className="font-bricolage font-bold text-xs uppercase tracking-[0.22em]">
+                  Showreel · Casa Nómada
+                </span>
+              </div>
+
+              {/* Caption que aparece con el showreel expandido */}
+              <div className="hero-reel-caption absolute inset-x-0 bottom-0 p-5 sm:p-8 lg:p-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4 text-white z-20">
+                <div>
+                  <span className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.25em] text-white/75 mb-2">
+                    <Sparkles className="w-3.5 h-3.5 text-white" aria-hidden="true" />
+                    Showreel · Dirección de Arte · Estrategia · Web
+                  </span>
+                  <p className="font-bricolage font-bold text-xl sm:text-2xl lg:text-3xl tracking-tight">
+                    Ecosistemas visuales para marcas que lideran.
+                  </p>
+                </div>
+                <div className="flex items-center gap-2 flex-wrap">
+                  {["Branding", "Contenido", "Ads", "Web"].map((pill) => (
+                    <span
+                      key={pill}
+                      className="text-[11px] uppercase tracking-[0.18em] px-3 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-white"
+                    >
+                      {pill}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </m.div>
+
+        {/* Grid 2x2 (mobile, reduced motion o sin scroll-driven animations) */}
+        <div className="hero-grid container mx-auto px-4 sm:px-6 lg:px-8 max-w-6xl mt-5 grid grid-cols-2 md:grid-cols-4 gap-3">
+          {FAN_CARDS.map((card) => (
+            <div
+              key={card.id}
+              className="relative aspect-[4/3] rounded-2xl overflow-hidden border border-[var(--border)] bg-[var(--bg-secondary)]"
+            >
+              <Image src={card.src} alt={card.tag} fill sizes="(max-width: 768px) 50vw, 25vw" className="object-cover" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-transparent" />
+              <span className="absolute bottom-2.5 left-3 font-bricolage font-bold text-xs text-white">
+                {card.tag}
+              </span>
+            </div>
+          ))}
         </div>
       </div>
     </section>
