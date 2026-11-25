@@ -3,10 +3,15 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Fragment, useRef, type CSSProperties } from "react";
-import { ArrowDownRight, ArrowRight, Sparkles } from "lucide-react";
+import { ArrowDownRight, ArrowRight, Play, Sparkles } from "lucide-react";
 import { m, type Variants } from "framer-motion";
 import { Magnetic } from "@/components/motion/Magnetic";
 import { usePointerParallax } from "@/components/motion/usePointerParallax";
+import { useVariableProximity } from "@/components/motion/useVariableProximity";
+import { TiltCard } from "@/components/motion/TiltCard";
+import { RollingLabel } from "@/components/motion/RollingLabel";
+import { LocalTime } from "@/components/motion/LocalTime";
+import { ShowreelDialog, openShowreel } from "@/components/motion/ShowreelDialog";
 
 const TITLE = "Creatividad que transforma marcas.";
 
@@ -113,17 +118,23 @@ const metaVariants: Variants = {
 };
 
 export default function Hero() {
-  const sectionRef = useRef<HTMLElement>(null);
-  usePointerParallax(sectionRef);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  usePointerParallax(stageRef);
+  useVariableProximity(stageRef);
 
   return (
     <section
-      ref={sectionRef}
       id="hero"
       data-theme-section="light"
       className="hero-pin relative w-full overflow-x-clip"
     >
-      <div className="hero-pin-stage relative w-full flex flex-col justify-start pt-4 sm:pt-6 pb-12 md:pb-0 overflow-hidden">
+      <div
+        ref={stageRef}
+        className="hero-pin-stage relative w-full flex flex-col justify-start pt-4 sm:pt-6 pb-12 md:pb-0 overflow-hidden"
+      >
+        {/* Resplandor que sigue al cursor */}
+        <div className="hero-cursor-glow" aria-hidden="true" />
         {/* Glows de acento */}
         <div
           className="absolute top-[6%] right-[-8%] w-[520px] h-[520px] rounded-full bg-[var(--accent)]/[0.05] blur-[130px] pointer-events-none"
@@ -215,6 +226,23 @@ export default function Hero() {
 
         {/* ─── Copy editorial (se eleva y desvanece al crecer el showreel) ─── */}
         <div className="hero-copy container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl relative z-20 pt-4 lg:pt-8">
+          {/* Ubicación + hora local en vivo */}
+          <m.p
+            custom={-2}
+            variants={metaVariants}
+            initial="hidden"
+            animate="visible"
+            className="max-w-6xl mx-auto mb-5 lg:mb-6 lg:pl-[2%] flex items-center gap-2.5 text-[11px] font-medium uppercase tracking-[0.25em] text-[var(--text-muted)]"
+          >
+            <span className="relative flex w-2 h-2" aria-hidden="true">
+              <span className="absolute inset-0 rounded-full bg-[var(--accent)] opacity-60 motion-safe:animate-ping" />
+              <span className="relative w-2 h-2 rounded-full bg-[var(--accent)]" />
+            </span>
+            Villahermosa · Monterrey
+            <span className="w-6 h-px bg-[var(--border)]" aria-hidden="true" />
+            <LocalTime /> hrs
+          </m.p>
+
           <m.h1
             aria-label={TITLE}
             variants={headingVariants}
@@ -232,12 +260,19 @@ export default function Hero() {
                   className={`inline-block ${line.italic ? "italic font-light" : ""} ${
                     line.accent ? "text-[var(--accent)]" : ""
                   }`}
+                  style={{ "--base-w": line.italic ? 300 : 800 } as CSSProperties}
                 >
                   {line.text.split(" ").map((word, w, words) => (
                     <Fragment key={w}>
                       <span className="inline-block whitespace-nowrap">
                         {Array.from(word).map((char, c) => (
-                          <m.span key={c} variants={charVariants} className="inline-block">
+                          <m.span
+                            key={c}
+                            variants={charVariants}
+                            data-hero-char
+                            data-base-w={line.italic ? 300 : 800}
+                            className="inline-block"
+                          >
                             {char}
                           </m.span>
                         ))}
@@ -274,20 +309,20 @@ export default function Hero() {
               <Magnetic className="inline-flex">
                 <Link
                   href="/contacto"
-                  className="inline-flex items-center justify-center gap-2.5 bg-[var(--accent)] text-white px-6 py-3 rounded-full text-sm font-medium hover:brightness-110 hover:shadow-lg hover:shadow-[var(--accent)]/20 transition-[filter,box-shadow] duration-300 group"
+                  className="inline-flex items-center justify-center gap-2.5 bg-[var(--accent)] text-white px-6 py-3 rounded-full text-sm font-medium hover:brightness-110 hover:shadow-lg hover:shadow-[var(--accent)]/20 active:scale-[0.97] transition-[filter,box-shadow,scale] duration-200 group"
                 >
-                  Iniciar proyecto
-                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform duration-300" />
+                  <RollingLabel>Iniciar proyecto</RollingLabel>
+                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform duration-300" aria-hidden="true" />
                 </Link>
               </Magnetic>
 
               <Magnetic className="inline-flex" strength={0.2}>
                 <Link
                   href="/clientes"
-                  className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full text-sm font-medium text-[var(--text-primary)] border border-[var(--border)] bg-white/75 backdrop-blur-sm hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors duration-300"
+                  className="group inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full text-sm font-medium text-[var(--text-primary)] border border-[var(--border)] bg-white/75 backdrop-blur-sm hover:border-[var(--accent)] hover:text-[var(--accent)] active:scale-[0.97] transition-[color,border-color,scale] duration-200"
                 >
-                  Ver portafolio
-                  <ArrowDownRight className="w-4 h-4" />
+                  <RollingLabel>Ver portafolio</RollingLabel>
+                  <ArrowDownRight className="w-4 h-4 group-hover:rotate-[-45deg] transition-transform duration-300" aria-hidden="true" />
                 </Link>
               </Magnetic>
             </m.div>
@@ -307,10 +342,10 @@ export default function Hero() {
                 key={card.id}
                 data-hero-fan
                 style={fanVars(card, i)}
-                className={`hero-fan absolute bottom-0 left-0 right-0 mx-auto w-48 lg:w-56 xl:w-64 aspect-[4/5] ${card.zClass}`}
+                className={`hero-fan absolute bottom-0 left-0 right-0 mx-auto w-48 lg:w-56 xl:w-64 aspect-[4/5] pointer-events-auto ${card.zClass}`}
               >
                 <div className="hero-wave w-full h-full">
-                  <div
+                  <TiltCard
                     style={{ "--depth": card.depth } as CSSProperties}
                     className="hero-tilt relative w-full h-full rounded-3xl overflow-hidden border-2 border-white/90 bg-[var(--bg-secondary)] shadow-2xl shadow-black/15"
                   >
@@ -331,7 +366,7 @@ export default function Hero() {
                         {card.tag}
                       </span>
                     </div>
-                  </div>
+                  </TiltCard>
                 </div>
               </div>
             ))}
@@ -355,8 +390,22 @@ export default function Hero() {
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-black/10 pointer-events-none" />
 
+              {/* Toda la superficie abre el showreel completo con sonido */}
+              <button
+                type="button"
+                onClick={() => openShowreel(dialogRef.current)}
+                aria-label="Ver showreel completo"
+                aria-haspopup="dialog"
+                data-cursor="Ver reel"
+                className="group/reel absolute inset-0 z-10 grid place-items-center cursor-pointer focus-visible:outline-4 focus-visible:-outline-offset-8 focus-visible:outline-white"
+              >
+                <span className="grid place-items-center w-16 h-16 lg:w-20 lg:h-20 rounded-full bg-white/90 text-[#1A1A1A] shadow-xl backdrop-blur-sm transition-[scale,background-color] duration-200 group-hover/reel:scale-110 group-hover/reel:bg-white group-active/reel:scale-95">
+                  <Play className="w-6 h-6 lg:w-7 lg:h-7 translate-x-0.5 fill-current" aria-hidden="true" />
+                </span>
+              </button>
+
               {/* Badge visible con el abanico cerrado */}
-              <div className="hero-reel-badge absolute top-6 inset-x-0 mx-auto w-max items-center gap-2.5 px-5 py-2 rounded-full bg-black/65 backdrop-blur-md border border-white/25 text-white z-20 shadow-lg">
+              <div className="hero-reel-badge pointer-events-none absolute top-6 inset-x-0 mx-auto w-max items-center gap-2.5 px-5 py-2 rounded-full bg-black/65 backdrop-blur-md border border-white/25 text-white z-20 shadow-lg">
                 <span className="w-2.5 h-2.5 rounded-full bg-[#6EE7B7] animate-pulse motion-reduce:animate-none" />
                 <span className="font-bricolage font-bold text-xs uppercase tracking-[0.22em]">
                   Showreel · Casa Nómada
@@ -364,7 +413,7 @@ export default function Hero() {
               </div>
 
               {/* Caption que aparece con el showreel expandido */}
-              <div className="hero-reel-caption absolute inset-x-0 bottom-0 p-5 sm:p-8 lg:p-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4 text-white z-20">
+              <div className="hero-reel-caption pointer-events-none absolute inset-x-0 bottom-0 p-5 sm:p-8 lg:p-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4 text-white z-20">
                 <div>
                   <span className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.25em] text-white/75 mb-2">
                     <Sparkles className="w-3.5 h-3.5 text-white" aria-hidden="true" />
@@ -405,6 +454,12 @@ export default function Hero() {
           ))}
         </div>
       </div>
+
+      <ShowreelDialog
+        ref={dialogRef}
+        src="/work-media/work-8.mp4"
+        poster="/work-media/work-8.png"
+      />
     </section>
   );
 }

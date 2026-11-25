@@ -5,7 +5,11 @@ import { useEffect, type RefObject } from "react";
 const QUERY =
   "(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)";
 
-/** Escribe --px / --py (rango -1..1) en el elemento, una vez por frame. */
+/**
+ * Escribe en el elemento, una vez por frame: --px / --py (rango -1..1),
+ * --mx / --my (px relativos al elemento) y data-pointer="in" mientras el
+ * cursor está dentro.
+ */
 export function usePointerParallax(ref: RefObject<HTMLElement | null>) {
   useEffect(() => {
     const el = ref.current;
@@ -21,6 +25,9 @@ export function usePointerParallax(ref: RefObject<HTMLElement | null>) {
         const py = ((event.clientY - rect.top) / rect.height) * 2 - 1;
         el.style.setProperty("--px", px.toFixed(3));
         el.style.setProperty("--py", py.toFixed(3));
+        el.style.setProperty("--mx", `${Math.round(event.clientX - rect.left)}px`);
+        el.style.setProperty("--my", `${Math.round(event.clientY - rect.top)}px`);
+        el.dataset.pointer = "in";
       });
     };
 
@@ -28,6 +35,7 @@ export function usePointerParallax(ref: RefObject<HTMLElement | null>) {
       cancelAnimationFrame(frame);
       el.style.setProperty("--px", "0");
       el.style.setProperty("--py", "0");
+      delete el.dataset.pointer;
     };
 
     el.addEventListener("pointermove", handleMove);

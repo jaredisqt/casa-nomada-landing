@@ -4,11 +4,23 @@ async function scrollToCenter(page: Page, selector: string) {
   // Esperar a la hidratación: el Navbar hace window.scrollTo(0, 0) al montarse,
   // en el mismo commit en que ScrollThemeController escribe data-scroll-theme.
   await page.waitForSelector("html[data-scroll-theme]", { state: "attached" });
-  await page.evaluate((sel) => {
-    document.querySelector(sel)?.scrollIntoView({ block: "center", behavior: "instant" });
-  }, selector);
-  // deja que IntersectionObserver / rAF corran
-  await page.waitForTimeout(400);
+  // La página puede seguir creciendo mientras cargan imágenes y secciones
+  // dinámicas: reintenta hasta que la sección quede de verdad en el centro.
+  for (let attempt = 0; attempt < 8; attempt++) {
+    const centered = await page.evaluate((sel) => {
+      const el = document.querySelector(sel);
+      if (!el) return false;
+      el.scrollIntoView({ block: "center", behavior: "instant" });
+      return true;
+    }, selector);
+    // deja que IntersectionObserver / rAF corran
+    await page.waitForTimeout(350);
+    const crossesCenter = await page.evaluate((sel) => {
+      const r = document.querySelector(sel)!.getBoundingClientRect();
+      return r.top < innerHeight / 2 && r.bottom > innerHeight / 2;
+    }, selector);
+    if (centered && crossesCenter) break;
+  }
 }
 
 test.describe("home: base", () => {
@@ -154,6 +166,83 @@ test.describe("home: hero", () => {
       .evaluate((el) => el.getBoundingClientRect().height / innerHeight);
     expect(ratio).toBeLessThan(1.9);
     expect(await reelScale(page)).toBeCloseTo(1, 2);
+  });
+});
+
+test.describe("home: hero interactivo", () => {
+  const charWeight = (page: Page, nth: number) =>
+    page
+      .locator("[data-hero-char]")
+      .nth(nth)
+      .evaluate((el) => {
+        const m = getComputedStyle(el).fontVariationSettings.match(/"wght"\s+([\d.]+)/);
+        return m ? Number(m[1]) : 800;
+      });
+
+  test("desktop: las letras cerca del cursor cambian de peso", async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== "desktop");
+    await page.goto("/");
+    await page.waitForSelector("html[data-scroll-theme]", { state: "attached" });
+    await page.waitForTimeout(1600); // entrada del titular
+    const box = await page.locator("[data-hero-char]").first().boundingBox();
+    await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2);
+    await page.mouse.move(box!.x + box!.width / 2 + 2, box!.y + box!.height / 2);
+    await expect.poll(() => charWeight(page, 0)).toBeLessThan(700);
+  });
+
+  test("reduced motion: el titular no reacciona al cursor", async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== "desktop");
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    await page.waitForSelector("html[data-scroll-theme]", { state: "attached" });
+    const box = await page.locator("[data-hero-char]").first().boundingBox();
+    await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2);
+    await page.waitForTimeout(500);
+    expect(await charWeight(page, 0)).toBe(800);
+  });
+
+  test("el showreel se abre en un diálogo con sonido y se cierra con Esc", async ({ page }) => {
+    await page.goto("/");
+    await page.waitForSelector("html[data-scroll-theme]", { state: "attached" });
+    await page.getByRole("button", { name: "Ver showreel completo" }).click();
+    const dialog = page.getByRole("dialog", { name: "Showreel de Casa Nómada" });
+    await expect(dialog).toBeVisible();
+    // centrado en la pantalla
+    const box = await dialog.boundingBox();
+    const vw = page.viewportSize()!.width;
+    expect(Math.abs(box!.x + box!.width / 2 - vw / 2)).toBeLessThan(4);
+    // selector directo: cerrado, el diálogo pierde su rol y getByRole no lo encuentra
+    const video = page.locator("dialog video");
+    await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.muted)).toBe(false);
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
+  });
+
+  test("desktop: las cards del abanico se inclinan en 3D al pasar el mouse", async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== "desktop");
+    await page.goto("/");
+    await page.waitForSelector("html[data-scroll-theme]", { state: "attached" });
+    await page.waitForTimeout(1800);
+    const card = page.locator("[data-tilt-card]").nth(1);
+    const box = await card.boundingBox();
+    const y = Math.min(box!.y + box!.height * 0.25, 860);
+    await page.mouse.move(box!.x + box!.width * 0.2, y);
+    await page.mouse.move(box!.x + box!.width * 0.25, y);
+    await expect
+      .poll(() => card.evaluate((el) => getComputedStyle(el).transform))
+      .not.toBe("none");
+  });
+
+  test("los CTAs conservan su nombre accesible con el texto rodante", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByRole("link", { name: "Iniciar proyecto", exact: true })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Ver portafolio", exact: true })).toBeVisible();
+  });
+
+  test("muestra la hora local de Villahermosa y Monterrey", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator("[data-local-time]")).toHaveText(/\d{2}:\d{2}/);
   });
 });
 

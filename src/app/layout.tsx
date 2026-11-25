@@ -6,6 +6,8 @@ import "./globals.css";
 
 const bricolageGrotesque = Bricolage_Grotesque({
   subsets: ["latin"],
+  // Eje de ancho para la tipografía reactiva del hero (el peso ya es variable)
+  axes: ["wdth"],
   variable: "--font-bricolage",
   display: "swap",
 });
