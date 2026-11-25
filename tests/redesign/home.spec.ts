@@ -1,6 +1,9 @@
 import { test, expect, type Page } from "@playwright/test";
 
 async function scrollToCenter(page: Page, selector: string) {
+  // Esperar a la hidratación: el Navbar hace window.scrollTo(0, 0) al montarse,
+  // en el mismo commit en que ScrollThemeController escribe data-scroll-theme.
+  await page.waitForSelector("html[data-scroll-theme]", { state: "attached" });
   await page.evaluate((sel) => {
     document.querySelector(sel)?.scrollIntoView({ block: "center", behavior: "instant" });
   }, selector);
@@ -193,5 +196,25 @@ test.describe("home: servicios", () => {
       "position",
       "static",
     );
+  });
+});
+
+test.describe("home: impacto", () => {
+  test("los números terminan en su valor real y son accesibles", async ({ page }) => {
+    await page.goto("/");
+    await scrollToCenter(page, "#impacto");
+    const metric = page.locator("#impacto [data-count-up]").nth(1);
+    await expect(metric).toHaveText("+5.3M", { timeout: 4_000 });
+    await expect(page.locator("#impacto .sr-only", { hasText: "+5.3M" })).toHaveCount(1);
+  });
+
+  test("el texto de Impacto usa tokens del tema (legible en ink)", async ({ page }) => {
+    await page.goto("/");
+    await scrollToCenter(page, "#impacto");
+    await expect
+      .poll(() =>
+        page.locator("#impacto h2").evaluate((el) => getComputedStyle(el).color),
+      )
+      .toBe("rgb(250, 248, 245)");
   });
 });

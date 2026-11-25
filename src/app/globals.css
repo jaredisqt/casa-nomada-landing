@@ -242,6 +242,21 @@ body {
   }
 }
 
+/* Texto que entra deslizándose desde la derecha */
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @keyframes slide-in-x {
+      from { transform: translateX(12%); opacity: 0.2; }
+    }
+
+    .slide-in-x {
+      animation: slide-in-x linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 40%;
+    }
+  }
+}
+
 /* Marquee de servicios: palabras alternas en contorno */
 .marquee-outline {
   color: transparent;

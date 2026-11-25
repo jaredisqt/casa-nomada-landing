@@ -1,6 +1,7 @@
 "use client";
 
 import { m } from "framer-motion";
+import { CountUp } from "@/components/motion/CountUp";
 
 interface Metric {
   value: string;
@@ -32,10 +33,11 @@ const fadeUpVariants = {
 
 export default function Impacto() {
   return (
-    <section id="impacto" data-theme-section="ink" className="py-24 lg:py-32 bg-[#1A1A1A] text-white relative overflow-hidden">
-      {/* Subtle accent line */}
-      <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-[var(--accent)]/20 to-transparent" />
-
+    <section
+      id="impacto"
+      data-theme-section="ink"
+      className="py-32 lg:py-48 text-[var(--text-primary)] relative overflow-clip"
+    >
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl relative z-10">
         <m.div
           initial="hidden"
@@ -45,15 +47,17 @@ export default function Impacto() {
           className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center"
         >
           <m.div variants={fadeUpVariants}>
-            <span className="inline-flex items-center gap-2 text-xs font-medium uppercase tracking-[0.25em] text-white/40 mb-6">
-              <span className="w-6 h-px bg-[var(--accent)]" />
+            <span className="inline-flex items-center gap-2 text-xs font-medium uppercase tracking-[0.25em] text-[var(--text-muted)] mb-6">
+              <span className="w-6 h-px bg-[var(--text-muted)]" />
               Nuestro impacto
             </span>
-            <h2 className="font-bricolage font-extrabold text-3xl lg:text-5xl tracking-tight mb-6 leading-tight">
+            <h2 className="font-bricolage font-extrabold text-4xl lg:text-6xl tracking-tight mb-6 leading-[1.05]">
               Diseño que trasciende.{" "}
-              <span className="text-white/40">Resultados que perduran.</span>
+              <span className="slide-in-x inline-block text-[var(--text-muted)]">
+                Resultados que perduran.
+              </span>
             </h2>
-            <p className="text-white/60 text-base lg:text-lg leading-relaxed max-w-lg">
+            <p className="text-[var(--text-secondary)] text-base lg:text-lg leading-relaxed max-w-lg">
               No hacemos proyectos para llenar portafolios; construimos sistemas
               y estéticas que impulsan el crecimiento y conectan profundamente
               con tu audiencia.
@@ -61,25 +65,17 @@ export default function Impacto() {
           </m.div>
 
           <div className="grid grid-cols-3 gap-6 lg:gap-8">
-            {METRICS.map((metric, index) => (
+            {METRICS.map((metric) => (
               <m.div
                 key={metric.label}
                 variants={fadeUpVariants}
-                className="flex flex-col border-l border-[var(--accent)]/30 pl-5 lg:pl-6"
+                className="flex flex-col border-l border-[var(--border)] pl-5 lg:pl-6"
               >
-                <m.span
-                  initial={{ opacity: 0, scale: 0.5 }}
-                  whileInView={{ opacity: 1, scale: 1 }}
-                  viewport={{ once: true }}
-                  transition={{
-                    duration: 0.5,
-                    delay: 0.3 + index * 0.1,
-                  }}
-                  className="font-bricolage font-bold text-3xl lg:text-5xl mb-2 text-[var(--accent)]"
-                >
-                  {metric.value}
-                </m.span>
-                <span className="text-xs font-medium uppercase tracking-[0.1em] text-white/40">
+                <CountUp
+                  value={metric.value}
+                  className="font-bricolage font-bold text-3xl lg:text-6xl mb-2 tabular-nums"
+                />
+                <span className="text-xs font-medium uppercase tracking-[0.1em] text-[var(--text-muted)]">
                   {metric.label}
                 </span>
               </m.div>
