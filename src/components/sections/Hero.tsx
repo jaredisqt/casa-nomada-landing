@@ -1,9 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import { useRef } from "react";
 import { ArrowRight } from "lucide-react";
 import { m } from "framer-motion";
 import { InteractiveImageAccordion } from "@/components/ui/interactive-image-accordion";
+import { Magnetic } from "@/components/motion/Magnetic";
+import { usePointerParallax } from "@/components/motion/usePointerParallax";
 
 const titleLines = [
   { text: "Creatividad", highlight: false },
@@ -68,29 +71,51 @@ const wordVariants = {
 };
 
 export default function Hero() {
+  const sectionRef = useRef<HTMLElement>(null);
+  usePointerParallax(sectionRef);
+
   return (
-    <section data-theme-section="light" className="relative w-full min-h-[calc(100vh-5.5rem-env(safe-area-inset-top,_0px))] flex items-center py-8 lg:py-0 overflow-hidden">
-      {/* Subtle accent glow */}
-      <div className="absolute top-[20%] right-[-5%] w-[500px] h-[500px] rounded-full bg-[var(--accent)]/[0.04] blur-[120px] pointer-events-none" aria-hidden="true" />
-      <div className="absolute bottom-[10%] left-[-10%] w-[400px] h-[400px] rounded-full bg-[var(--accent)]/[0.03] blur-[100px] pointer-events-none" aria-hidden="true" />
+    <section
+      ref={sectionRef}
+      data-theme-section="light"
+      className="relative w-full min-h-[calc(100svh-5.5rem-env(safe-area-inset-top,_0px))] flex items-center py-8 lg:py-0 overflow-clip"
+    >
+      {/* Plano 0 (fondo): palabra monumental, la más lenta y opuesta al mouse */}
+      <div
+        data-hero-plane
+        aria-hidden="true"
+        className="hero-plane hero-depth pointer-events-none absolute inset-x-0 bottom-[-3vw] select-none text-center [--hero-shift:28vh] [--depth:-18]"
+      >
+        <span className="hero-outline font-bricolage font-extrabold leading-none tracking-tighter text-[24vw]">
+          Nómada
+        </span>
+      </div>
+
+      {/* Plano 1: glows de acento */}
+      <div
+        data-hero-plane
+        aria-hidden="true"
+        className="hero-plane hero-depth pointer-events-none absolute inset-0 [--hero-shift:14vh] [--depth:-8]"
+      >
+        <div className="absolute top-[20%] right-[-5%] w-[500px] h-[500px] rounded-full bg-[var(--accent)]/[0.04] blur-[120px]" />
+        <div className="absolute bottom-[10%] left-[-10%] w-[400px] h-[400px] rounded-full bg-[var(--accent)]/[0.03] blur-[100px]" />
+      </div>
 
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl relative z-10">
         <div className="flex flex-col lg:flex-row items-center justify-between gap-12 lg:gap-8 min-h-[85vh]">
-          {/* Left Side: Text Content */}
-          <div className="w-full lg:w-1/2 relative z-20 flex flex-col justify-center text-center lg:text-left mt-10 lg:mt-0">
+          {/* Plano 2: texto. Sale hacia arriba, se atenúa y se reduce */}
+          <div
+            data-hero-plane
+            className="hero-plane hero-depth w-full lg:w-1/2 relative z-20 flex flex-col justify-center text-center lg:text-left mt-10 lg:mt-0 [--hero-shift:-6vh] [--hero-opacity:0.15] [--hero-scale:0.96] [--depth:4]"
+          >
             <m.div variants={containerVariants} initial="hidden" animate="visible">
-
               {/* Main headline */}
               <h1 className="font-bricolage font-extrabold text-5xl sm:text-6xl md:text-7xl lg:text-[5rem] xl:text-[6rem] tracking-tighter text-[var(--text-primary)] leading-[0.95] mb-8">
                 {titleLines.map((line, index) => (
                   <span key={index} className="block overflow-hidden py-1">
                     <m.span
                       variants={lineVariants}
-                      className={`block ${
-                        line.highlight
-                          ? "text-[var(--accent)] italic"
-                          : ""
-                      }`}
+                      className={`block ${line.highlight ? "text-[var(--accent)] italic" : ""}`}
                     >
                       {line.text}
                     </m.span>
@@ -112,28 +137,38 @@ export default function Hero() {
                 ))}
               </m.p>
 
-              {/* CTAs */}
-              <m.div variants={fadeUpVariants} className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start sm:items-center">
-                <Link
-                  href="/contacto"
-                  className="inline-flex items-center justify-center gap-3 bg-[var(--accent)] text-white px-8 py-4 rounded-full font-medium hover:brightness-110 hover:shadow-lg hover:shadow-[var(--accent)]/20 hover:scale-[1.02] transition-all duration-300 group"
-                >
-                  Iniciar proyecto
-                  <ArrowRight className="w-5 h-5 group-hover:translate-x-1.5 transition-transform duration-300" />
-                </Link>
+              {/* CTAs magnéticos */}
+              <m.div
+                variants={fadeUpVariants}
+                className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start sm:items-center"
+              >
+                <Magnetic className="flex sm:inline-flex">
+                  <Link
+                    href="/contacto"
+                    className="w-full inline-flex items-center justify-center gap-3 bg-[var(--accent)] text-white px-8 py-4 rounded-full font-medium hover:brightness-110 hover:shadow-lg hover:shadow-[var(--accent)]/20 transition-[filter,box-shadow] duration-300 group"
+                  >
+                    Iniciar proyecto
+                    <ArrowRight className="w-5 h-5 group-hover:translate-x-1.5 transition-transform duration-300" />
+                  </Link>
+                </Magnetic>
 
-                <Link
-                  href="/clientes"
-                  className="inline-flex items-center justify-center px-8 py-4 rounded-full font-medium text-[var(--text-primary)] border border-[var(--border)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-all duration-300"
-                >
-                  Ver portafolio
-                </Link>
+                <Magnetic className="flex sm:inline-flex" strength={0.2}>
+                  <Link
+                    href="/clientes"
+                    className="w-full inline-flex items-center justify-center px-8 py-4 rounded-full font-medium text-[var(--text-primary)] border border-[var(--border)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors duration-300"
+                  >
+                    Ver portafolio
+                  </Link>
+                </Magnetic>
               </m.div>
             </m.div>
           </div>
 
-          {/* Right Side: Image Accordion */}
-          <div className="w-full lg:w-1/2 flex justify-center lg:justify-end mt-8 lg:mt-0">
+          {/* Plano 3 (frente): galería. Sale más rápido que el texto */}
+          <div
+            data-hero-plane
+            className="hero-plane hero-depth w-full lg:w-1/2 flex justify-center lg:justify-end mt-8 lg:mt-0 [--hero-shift:-16vh] [--depth:12]"
+          >
             <m.div
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
@@ -143,7 +178,6 @@ export default function Hero() {
               <InteractiveImageAccordion />
             </m.div>
           </div>
-
         </div>
       </div>
     </section>

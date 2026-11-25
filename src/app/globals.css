@@ -225,3 +225,39 @@ body {
     }
   }
 }
+
+/* Hero: palabra monumental en contorno (decorativa) */
+.hero-outline {
+  color: transparent;
+  -webkit-text-stroke: 1.5px color-mix(in srgb, var(--text-primary) 14%, transparent);
+}
+
+/* Hero: cada plano sale a distinta velocidad durante los primeros 100vh.
+   scroll(root) es correcto porque el hero está al inicio del documento. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: scroll()) and (animation-range: 0% 100%)) {
+    @keyframes hero-plane {
+      to {
+        transform: translate3d(0, var(--hero-shift, 0), 0) scale(var(--hero-scale, 1));
+        opacity: var(--hero-opacity, 1);
+      }
+    }
+
+    .hero-plane {
+      animation: hero-plane linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0px 100vh;
+    }
+  }
+}
+
+/* Hero: profundidad al mover el mouse. Usa `translate` (propiedad individual)
+   para componer con el `transform` del scroll sin pisarlo. */
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  .hero-depth {
+    translate:
+      calc(var(--px, 0) * var(--depth, 0) * 1px)
+      calc(var(--py, 0) * var(--depth, 0) * 1px);
+    transition: translate 600ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}

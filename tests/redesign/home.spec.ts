@@ -93,3 +93,30 @@ test.describe("home: progreso", () => {
     expect(scaleX).toBeLessThan(0.9);
   });
 });
+
+test.describe("home: hero", () => {
+  test("las capas del hero se desplazan a distinta velocidad", async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== "desktop");
+    await page.goto("/");
+    const planes = page.locator("[data-hero-plane]");
+    await expect(planes).toHaveCount(4);
+    await page.evaluate(() => window.scrollTo({ top: 450, behavior: "instant" }));
+    await page.waitForTimeout(300);
+    const ys = await planes.evaluateAll((els) =>
+      els.map((el) => new DOMMatrix(getComputedStyle(el).transform).f),
+    );
+    expect(new Set(ys.map((y) => Math.round(y))).size).toBeGreaterThan(2);
+  });
+
+  test("con reduced motion las capas no se mueven", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    const planes = page.locator("[data-hero-plane]");
+    await expect(planes).toHaveCount(4);
+    const names = await planes.evaluateAll((els) =>
+      els.map((el) => getComputedStyle(el).animationName),
+    );
+    expect(names.every((n) => n === "none")).toBe(true);
+    await expect(page.getByRole("link", { name: "Iniciar proyecto" })).toBeVisible();
+  });
+});
