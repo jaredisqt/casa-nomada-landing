@@ -283,131 +283,10 @@ body {
   -webkit-text-stroke: 1.5px var(--text-primary);
 }
 
-/* ─── Hero: galería inclinada + showreel que toma la pantalla ───
-   Inspirado en las filas inclinadas de boogiecreativestudio.com.
-   Por defecto (mobile, reduced motion o sin scroll-driven animations): flujo
-   normal; la galería inclinada se desliza sola y el showreel queda debajo.
-   Con md+ y movimiento permitido el escenario se fija (sticky) 200vh y una
-   línea de tiempo scroll(root) cuenta la historia:
-     0–30%   el titular retrocede
-     0–45%   la galería sube y se endereza; sus filas corren en sentidos opuestos
-     50–85%  la galería se aparta y el showreel crece hasta llenar la pantalla
-     85–100% el showreel se asienta y aparece su caption
-   scroll(root) es correcto porque el hero está al inicio del documento. */
-.hero-gallery-move {
-  transform: rotate(-7deg);
-}
-
-/* Palabra monumental en contorno detrás de la galería (decorativa) */
+/* Palabra monumental en contorno (decorativa) */
 .hero-outline {
   color: transparent;
   -webkit-text-stroke: 1.5px color-mix(in srgb, var(--text-primary) 12%, transparent);
-}
-
-/* Deriva continua de las filas (propiedad `translate`, compone con el
-   `transform` del scroll). Pausa al pasar el mouse para poder mirar. */
-@keyframes hero-drift {
-  from { translate: 0 0; }
-  to { translate: -33.3333% 0; }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .hero-drift { animation: hero-drift 70s linear infinite; }
-  .hero-drift[data-reverse] { animation-direction: reverse; animation-duration: 80s; }
-  .hero-gallery:hover .hero-drift { animation-play-state: paused; }
-}
-
-@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
-  @supports ((animation-timeline: scroll()) and (animation-range: 0% 100%)) {
-    @keyframes hero-copy-out {
-      0% { transform: none; opacity: 1; animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
-      30%, 100% { transform: translateY(-14vh) scale(0.9); opacity: 0; }
-    }
-    @keyframes hero-word-sink {
-      0% { transform: none; }
-      100% { transform: translateY(22vh); }
-    }
-    @keyframes hero-gallery-rise {
-      0% {
-        transform: translateY(0) rotate(-7deg) scale(1);
-        opacity: 1;
-        animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
-      }
-      45% {
-        transform: translateY(-47vh) rotate(0deg) scale(1.04);
-        opacity: 1;
-        animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
-      }
-      85%, 100% { transform: translateY(-54vh) rotate(0deg) scale(0.92); opacity: 0.12; }
-    }
-    @keyframes hero-row-left { to { transform: translateX(-15%); } }
-    @keyframes hero-row-right { from { transform: translateX(-15%); } to { transform: none; } }
-    @keyframes hero-reel-take {
-      0%, 50% { transform: scale(0.3); opacity: 0; animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
-      85%, 100% { transform: none; opacity: 1; }
-    }
-    @keyframes hero-caption-in {
-      0%, 84% { opacity: 0; transform: translateY(24px); }
-      96%, 100% { opacity: 1; transform: none; }
-    }
-
-    .hero-pin { height: calc(100svh - 5.5rem + 200vh); }
-    .hero-pin-stage {
-      position: sticky;
-      top: 5.5rem;
-      height: calc(100svh - 5.5rem);
-    }
-    .hero-gallery-wrap { position: absolute; inset: 68% -25vw auto; margin: 0; }
-    .hero-reel-wrap {
-      position: absolute;
-      inset: 4% 3%;
-      margin: 0;
-      padding: 0;
-      z-index: 40;
-      pointer-events: none;
-    }
-    .hero-reel {
-      height: 100%;
-      max-width: none;
-      aspect-ratio: auto;
-      pointer-events: auto;
-    }
-
-    .hero-copy {
-      animation: hero-copy-out linear both;
-      animation-timeline: scroll(root);
-      animation-range: 0 200vh;
-    }
-    .hero-bg-word {
-      animation: hero-word-sink linear both;
-      animation-timeline: scroll(root);
-      animation-range: 0 200vh;
-    }
-    .hero-gallery-move {
-      animation: hero-gallery-rise linear both;
-      animation-timeline: scroll(root);
-      animation-range: 0 200vh;
-    }
-    .hero-row[data-row="a"] {
-      animation: hero-row-left linear both;
-      animation-timeline: scroll(root);
-      animation-range: 0 200vh;
-    }
-    .hero-row[data-row="b"] {
-      animation: hero-row-right linear both;
-      animation-timeline: scroll(root);
-      animation-range: 0 200vh;
-    }
-    .hero-reel {
-      animation: hero-reel-take linear both;
-      animation-timeline: scroll(root);
-      animation-range: 0 200vh;
-    }
-    .hero-reel-caption {
-      animation: hero-caption-in linear both;
-      animation-timeline: scroll(root);
-      animation-range: 0 200vh;
-    }
-  }
 }
 
 /* Hero: letras con tipografía variable (peso base por letra en --base-w).
@@ -416,36 +295,11 @@ body {
   font-variation-settings: "wght" var(--base-w, 800), "wdth" 100;
 }
 /* El suavizado lo hace useVariableProximity (sin transición CSS, que se
-   reiniciaba en cada frame). Cada línea del titular del hero tiene alto fijo
-   (line-height 0.92 + padding 0.06em) y `contain: strict`: así es un límite de
-   relayout y el reacomodo de las letras no recalcula el layout de la página. */
-#hero h1 > span {
-  height: 0.98em;
-  contain: strict;
-}
+   reiniciaba en cada frame). */
 
-/* Hero: resplandor verde que sigue al cursor (--mx/--my de usePointerParallax) */
+/* El resplandor que seguía al cursor se retiró: se percibía como una sombra
+   con retraso. La clase se conserva oculta por si alguna vista aún la monta. */
 .hero-cursor-glow { display: none; }
-@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
-  .hero-cursor-glow {
-    display: block;
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 560px;
-    height: 560px;
-    border-radius: 9999px;
-    background: radial-gradient(circle, rgb(71 92 77 / 0.16), transparent 65%);
-    translate: calc(var(--mx, 50vw) - 280px) calc(var(--my, 40vh) - 280px);
-    opacity: 0;
-    pointer-events: none;
-    will-change: translate;
-    transition:
-      translate 700ms cubic-bezier(0.16, 1, 0.3, 1),
-      opacity 400ms ease;
-  }
-  [data-pointer="in"] > .hero-cursor-glow { opacity: 1; }
-}
 
 /* Cards con inclinación 3D y brillo (TiltCard) */
 .tilt-card { transition: transform 450ms cubic-bezier(0.16, 1, 0.3, 1); }

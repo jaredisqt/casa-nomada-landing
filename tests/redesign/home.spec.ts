@@ -122,10 +122,25 @@ test.describe("home: progreso", () => {
 });
 
 test.describe("home: hero", () => {
-  const reelScale = (page: Page) =>
+  /** Margen horizontal recortado del showreel, en px (0 = pantalla completa). */
+  const reelInset = (page: Page) =>
+    page.locator("[data-hero-reel]").evaluate((el) => {
+      const clip = getComputedStyle(el).clipPath;
+      if (clip === "none") return 0;
+      const values = clip.replace(/^inset\(|\)$/g, "").split(" round ")[0].split(" ");
+      const x = values[1] ?? values[0];
+      return x.endsWith("%") ? (parseFloat(x) / 100) * el.clientWidth : parseFloat(x);
+    });
+  const rowX = (page: Page, row: string) =>
     page
-      .locator("[data-hero-reel]")
-      .evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).a);
+      .locator(`[data-hero-row="${row}"]`)
+      .evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).e);
+  const scrollTo = async (page: Page, y: number) => {
+    await page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), y);
+    await page.waitForTimeout(450);
+  };
+  const topOf = (page: Page, selector: string) =>
+    page.locator(selector).evaluate((el) => el.getBoundingClientRect().top + scrollY);
 
   test("el titular es accesible como una sola frase", async ({ page }) => {
     await page.goto("/");
@@ -138,56 +153,58 @@ test.describe("home: hero", () => {
     expect(visible.replace(/\s+/g, " ").trim()).toBe("Creatividad que transforma marcas.");
   });
 
-  const scrollHero = async (page: Page, fraction: number) => {
-    await page.evaluate((f) => {
-      const hero = document.querySelector("#hero")!;
-      const end = hero.getBoundingClientRect().bottom + scrollY - innerHeight;
-      window.scrollTo({ top: end * f, behavior: "instant" });
-    }, fraction);
-    await page.waitForTimeout(450);
-  };
-  const angle = (page: Page) =>
-    page.locator("[data-hero-gallery]").evaluate((el) => {
-      const m = new DOMMatrix(getComputedStyle(el).transform);
-      return (Math.atan2(m.b, m.a) * 180) / Math.PI;
-    });
-  const rowX = (page: Page, row: string) =>
-    page
-      .locator(`[data-hero-row="${row}"]`)
-      .evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).e);
+  test("'nómada' muestra video dentro de las letras y es decorativo", async ({ page }) => {
+    await page.goto("/");
+    const word = page.locator("[data-hero-word]");
+    await expect(word).toHaveText("nómada");
+    await expect(word.locator("video")).toHaveCount(3);
+    expect(await word.evaluate((el) => el.closest('[aria-hidden="true"]') !== null)).toBe(true);
+    const blend = await word
+      .locator(".hero-word-media")
+      .evaluate((el) => getComputedStyle(el).mixBlendMode);
+    expect(blend).toBe("lighten");
+  });
 
-  test("desktop: la galería inclinada se endereza y sus filas corren en sentidos opuestos", async ({ page }, testInfo) => {
+  test("el orden es apertura → marquees → showreel", async ({ page }) => {
+    await page.goto("/");
+    const word = await topOf(page, "[data-hero-word]");
+    const gallery = await topOf(page, "[data-hero-gallery]");
+    const reel = await topOf(page, "[data-hero-reel]");
+    expect(word).toBeLessThan(gallery);
+    expect(gallery).toBeLessThan(reel);
+  });
+
+  test("desktop: las filas de trabajo corren en sentidos opuestos con el scroll", async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== "desktop");
     await page.goto("/");
     await page.waitForSelector("html[data-scroll-theme]", { state: "attached" });
-    expect(await angle(page)).toBeLessThan(-4);
+    const gallery = await topOf(page, "[data-hero-gallery]");
+    await scrollTo(page, gallery - 700);
     const a0 = await rowX(page, "a");
     const b0 = await rowX(page, "b");
-
-    await scrollHero(page, 0.5);
-    expect(Math.abs(await angle(page))).toBeLessThan(1);
-    expect(await rowX(page, "a")).toBeLessThan(a0 - 50);
-    expect(await rowX(page, "b")).toBeGreaterThan(b0 + 50);
+    await scrollTo(page, gallery - 100);
+    expect(await rowX(page, "a")).toBeLessThan(a0 - 30);
+    expect(await rowX(page, "b")).toBeGreaterThan(b0 + 30);
   });
 
-  test("desktop: el showreel toma la pantalla al final del hero", async ({ page }, testInfo) => {
+  test("desktop: el showreel pasa de marco a pantalla completa al llegar", async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== "desktop");
     await page.goto("/");
     await page.waitForSelector("html[data-scroll-theme]", { state: "attached" });
-    await expect.poll(() => reelScale(page)).toBeLessThan(0.5);
-    await scrollHero(page, 1);
-    await expect.poll(() => reelScale(page), { timeout: 4_000 }).toBeGreaterThan(0.95);
+    expect(await reelInset(page)).toBeGreaterThan(40);
+    await scrollTo(page, await topOf(page, "[data-hero-reel]"));
+    await expect.poll(() => reelInset(page), { timeout: 4_000 }).toBeLessThan(1);
+    const box = await page.locator("[data-hero-reel]").boundingBox();
+    expect(box!.height).toBeGreaterThan(850);
+    await expect(page.locator(".hero-reel-caption")).toHaveCSS("opacity", "1");
   });
 
-  test("mobile y reduced motion: sin pin y con el showreel completo", async ({ page }) => {
+  test("reduced motion: showreel estático y fotos fijas en 'nómada'", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/");
     await page.waitForSelector("html[data-scroll-theme]", { state: "attached" });
-    const ratio = await page
-      .locator("#hero")
-      .evaluate((el) => el.getBoundingClientRect().height / innerHeight);
-    expect(ratio).toBeLessThan(2.6);
-    expect(await reelScale(page)).toBeCloseTo(1, 2);
+    expect(await reelInset(page)).toBe(0);
+    await expect(page.locator("[data-hero-word] video")).toHaveCount(0);
   });
 
   test("la galería es decorativa: no repite imágenes para lectores de pantalla", async ({ page }) => {
@@ -256,6 +273,12 @@ test.describe("home: hero interactivo", () => {
     await page.goto("/");
     await page.waitForSelector("html[data-scroll-theme]", { state: "attached" });
     await page.waitForTimeout(1800);
+    // la galería empieza bajo la apertura: llevarla a la pantalla
+    await page.evaluate(() => {
+      const top = document.querySelector("[data-hero-gallery]")!.getBoundingClientRect().top;
+      window.scrollTo({ top: top + scrollY - 150, behavior: "instant" });
+    });
+    await page.waitForTimeout(500);
     // la primera card cuyo centro horizontal y parte superior estén en pantalla
     const index = await page.locator("[data-tilt-card]").evaluateAll((els) =>
       els.findIndex((el) => {

@@ -1,0 +1,111 @@
+/* ─── Hero de la home ───
+   Tres tiempos en flujo normal (sin escenario fijo):
+     1. Apertura: titular editorial y "nómada" monumental con video en las letras.
+     2. Marquees de trabajo: dos filas rectas que derivan solas y, con el scroll,
+        corren en sentidos opuestos.
+     3. Showreel: se abre de un marco con márgenes a pantalla completa al llegar.
+   Sin scroll-driven animations o con reduced motion todo queda estático. */
+
+/* Video dentro de las letras: los clips se mezclan con `lighten` sobre texto
+   negro y fondo claro (ver VideoWord). `brightness(0.9)` mantiene cada píxel
+   por debajo del tono del fondo (#FAF8F5), así nada se filtra fuera de las
+   letras. `isolate` (en el contenedor) evita mezclarse con otras capas. */
+/* La palabra vive en una capa propia y puede quedar en una posición de
+   subpíxel; su borde superior/inferior se suavizaría en una línea visible.
+   Desvanecer unos píxeles en cada borde lo oculta. */
+.hero-word {
+  mask-image: linear-gradient(to bottom, transparent, #000 12px, #000 calc(100% - 6px), transparent);
+}
+.hero-word-media video,
+.hero-word-media img {
+  filter: brightness(0.9) saturate(1.2);
+}
+
+/* Deriva continua de las filas (propiedad `translate`, compone con el
+   `transform` del scroll). Pausa al pasar el mouse para poder mirar. */
+@keyframes hero-drift {
+  from { translate: 0 0; }
+  to { translate: -33.3333% 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-drift { animation: hero-drift 80s linear infinite; }
+  .hero-drift[data-reverse] { animation-direction: reverse; animation-duration: 90s; }
+  .hero-gallery:hover .hero-drift { animation-play-state: paused; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: 0% 100%)) {
+    /* 1. Apertura: al bajar, el titular sube y se atenúa; "nómada" crece
+          y sus clips se desplazan en parallax. El hero está al inicio del
+          documento, así que scroll(root) con rango en vh es exacto. */
+    @keyframes hero-intro-out {
+      to { transform: translateY(-8vh); opacity: 0.15; }
+    }
+    @keyframes hero-word-grow {
+      to { transform: scale(1.14) translateY(6vh); }
+    }
+    @keyframes hero-word-pan {
+      from { transform: scale(1.25) translateY(-6%); }
+      to { transform: scale(1.25) translateY(6%); }
+    }
+    .hero-intro {
+      animation: hero-intro-out linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 70vh;
+    }
+    .hero-word-wrap {
+      transform-origin: 50% 0%;
+      animation: hero-word-grow linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 100vh;
+    }
+    .hero-word-video {
+      animation: hero-word-pan linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 100vh;
+    }
+
+    /* 2. Marquees: cada fila corre en un sentido mientras cruza la pantalla */
+    @keyframes hero-row-left { to { transform: translateX(-14%); } }
+    @keyframes hero-row-right { from { transform: translateX(-14%); } to { transform: none; } }
+    .hero-row[data-row="a"] {
+      animation: hero-row-left linear both;
+      animation-timeline: view();
+      animation-range: cover;
+    }
+    .hero-row[data-row="b"] {
+      animation: hero-row-right linear both;
+      animation-timeline: view();
+      animation-range: cover;
+    }
+
+    /* 3. Showreel: de marco con márgenes a pantalla completa */
+    @keyframes hero-reel-open {
+      from { clip-path: inset(0 6% round 2.25rem); }
+      to { clip-path: inset(0 0 round 0); }
+    }
+    @keyframes hero-caption-in {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: none; }
+    }
+    .hero-reel {
+      margin-inline: 0;
+      border-radius: 0;
+      view-timeline: --hero-reel block;
+      animation: hero-reel-open linear both;
+      animation-timeline: --hero-reel;
+      animation-range: entry 0% cover 45%;
+    }
+    /* La caption sigue la línea de tiempo del reel (no la suya propia) */
+    .hero-reel-caption {
+      animation: hero-caption-in linear both;
+      animation-timeline: --hero-reel;
+      animation-range: cover 35% cover 50%;
+    }
+  }
+}
+
+@media (min-width: 768px) {
+  /* En desktop el showreel abierto ocupa la pantalla entera */
+  .hero-reel { aspect-ratio: auto; height: 100svh; }
+}

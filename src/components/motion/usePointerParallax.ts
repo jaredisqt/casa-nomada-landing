@@ -6,7 +6,7 @@ const QUERY =
   "(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)";
 
 /** Elementos que consumen las variables del puntero. */
-const TARGETS = ".hero-tilt, .hero-cursor-glow";
+const TARGETS = ".hero-tilt";
 
 /**
  * Escribe, una vez por frame, --px / --py (rango -1..1) y --mx / --my (px
