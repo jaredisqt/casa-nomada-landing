@@ -122,7 +122,7 @@ export default function CasosPreview() {
       <div
         className={
           pinned
-            ? "sticky top-0 flex h-svh flex-col justify-center overflow-clip pt-[5.5rem]"
+            ? "sticky top-0 flex h-svh flex-col justify-center overflow-clip pt-[5.5rem] pb-[clamp(2rem,9vh,6rem)]"
             : "py-24 lg:py-32 overflow-clip"
         }
       >
@@ -178,7 +178,7 @@ export default function CasosPreview() {
                   data-cursor="Ver caso"
                   className="group block"
                 >
-                  <div className="relative w-full aspect-[4/3] lg:aspect-auto lg:h-[44vh] lg:min-h-[260px] lg:max-h-[420px] rounded-2xl lg:rounded-3xl overflow-hidden mb-5 lg:mb-7 bg-[var(--bg-secondary)] border border-[var(--border)]">
+                  <div className="relative w-full aspect-[4/3] lg:aspect-auto lg:h-[44vh] lg:[@media(max-height:820px)]:h-[34vh] lg:min-h-[240px] lg:max-h-[420px] rounded-2xl lg:rounded-3xl overflow-hidden mb-5 lg:mb-7 bg-[var(--bg-secondary)] border border-[var(--border)]">
                     {study.mediaType === "video" ? (
                       <LazyVideo
                         src={study.mediaSrc}
@@ -229,7 +229,7 @@ export default function CasosPreview() {
               <Link
                 href="/contacto"
                 data-cursor="Hablemos"
-                className="flex aspect-[3/4] lg:aspect-auto lg:h-[44vh] lg:min-h-[260px] lg:max-h-[420px] flex-col justify-between rounded-2xl lg:rounded-3xl border border-dashed border-[var(--border)] p-8 text-[var(--text-primary)] hover:bg-[var(--bg-secondary)] transition-colors"
+                className="flex aspect-[3/4] lg:aspect-auto lg:h-[44vh] lg:[@media(max-height:820px)]:h-[34vh] lg:min-h-[240px] lg:max-h-[420px] flex-col justify-between rounded-2xl lg:rounded-3xl border border-dashed border-[var(--border)] p-8 text-[var(--text-primary)] hover:bg-[var(--bg-secondary)] transition-colors"
               >
                 <span className="text-xs uppercase tracking-[0.25em] text-[var(--text-muted)]">
                   Siguiente caso
