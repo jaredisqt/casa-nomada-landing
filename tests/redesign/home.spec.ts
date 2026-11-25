@@ -170,3 +170,28 @@ test.describe("home: marquee", () => {
     await expect(page.getByRole("img", { name: "Laut", exact: true })).toHaveCount(1);
   });
 });
+
+test.describe("home: servicios", () => {
+  test("las cards se apilan (sticky) y la de atrás se reduce", async ({ page }) => {
+    await page.goto("/");
+    const cards = page.locator("#servicios-home [data-stack-card]");
+    await expect(cards).toHaveCount(5);
+    await expect(cards.first()).toHaveCSS("position", "sticky");
+    await cards.nth(4).evaluate((el) => el.scrollIntoView({ block: "start", behavior: "instant" }));
+    await page.waitForTimeout(400);
+    const scale = await cards
+      .first()
+      .locator("article")
+      .evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).a);
+    expect(scale).toBeLessThan(0.99);
+  });
+
+  test("con reduced motion las cards fluyen normal", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    await expect(page.locator("#servicios-home [data-stack-card]").first()).toHaveCSS(
+      "position",
+      "static",
+    );
+  });
+});
