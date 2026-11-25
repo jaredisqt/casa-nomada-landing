@@ -5,6 +5,8 @@ export default defineConfig({
   timeout: 45_000,
   expect: { timeout: 8_000 },
   fullyParallel: true,
+  // el dev server compila on-demand; más workers lo saturan
+  workers: 3,
   reporter: "list",
   use: {
     baseURL: "http://localhost:3000",

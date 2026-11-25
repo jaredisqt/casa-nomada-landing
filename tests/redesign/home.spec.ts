@@ -18,3 +18,26 @@ test.describe("home: base", () => {
     expect(overflow).toBeLessThanOrEqual(1);
   });
 });
+
+test.describe("home: smooth scroll", () => {
+  test("activa Lenis con puntero fino", async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== "desktop", "Lenis solo con puntero fino");
+    await page.goto("/");
+    await expect(page.locator("html")).toHaveClass(/\blenis\b/);
+  });
+
+  test("no activa Lenis con reduced motion", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    await page.waitForTimeout(500);
+    await expect(page.locator("html")).not.toHaveClass(/\blenis\b/);
+  });
+
+  test("el wrapper de la home no rompe sticky (overflow clip)", async ({ page }) => {
+    await page.goto("/");
+    const overflowX = await page.evaluate(
+      () => getComputedStyle(document.querySelector("main > div")!).overflowX,
+    );
+    expect(overflowX).toBe("clip");
+  });
+});

@@ -3,6 +3,7 @@ import Hero from "@/components/sections/Hero";
 import CollaboratorsSlider from "@/components/sections/home/CollaboratorsSlider";
 import Conocenos from "@/components/sections/home/Conocenos";
 import { Footer } from "@/components/layout/Footer";
+import { SmoothScroll } from "@/components/motion/SmoothScroll";
 
 const QueHacemos = dynamic(() => import("@/components/sections/home/QueHacemos"), { ssr: true });
 const Impacto = dynamic(() => import("@/components/sections/home/Impacto"), { ssr: true });
@@ -12,7 +13,8 @@ const ContactoMini = dynamic(() => import("@/components/sections/home/ContactoMi
 
 export default function HomePage() {
   return (
-    <div className="overflow-x-hidden">
+    <div className="overflow-x-clip">
+      <SmoothScroll />
       <Hero />
       <Conocenos />
       <section className="w-full flex flex-col items-center">
