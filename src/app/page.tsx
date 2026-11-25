@@ -5,6 +5,7 @@ import Conocenos from "@/components/sections/home/Conocenos";
 import { Footer } from "@/components/layout/Footer";
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
 import { ScrollThemeController } from "@/components/motion/ScrollThemeController";
+import { ScrollProgress } from "@/components/motion/ScrollProgress";
 
 const QueHacemos = dynamic(() => import("@/components/sections/home/QueHacemos"), { ssr: true });
 const Impacto = dynamic(() => import("@/components/sections/home/Impacto"), { ssr: true });
@@ -16,6 +17,7 @@ export default function HomePage() {
   return (
     <div className="overflow-x-clip">
       <SmoothScroll />
+      <ScrollProgress />
       <Hero />
       <Conocenos />
       <section data-theme-section="light" className="w-full flex flex-col items-center">

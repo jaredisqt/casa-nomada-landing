@@ -78,3 +78,18 @@ test.describe("home: tema por scroll", () => {
     expect(color).toBe("rgb(26, 26, 26)");
   });
 });
+
+test.describe("home: progreso", () => {
+  test("la barra de progreso crece con el scroll", async ({ page }) => {
+    await page.goto("/");
+    const bar = page.locator("[data-scroll-progress]");
+    await expect(bar).toHaveAttribute("aria-hidden", "true");
+    await page.evaluate(() =>
+      window.scrollTo({ top: document.body.scrollHeight / 2, behavior: "instant" }),
+    );
+    await page.waitForTimeout(300);
+    const scaleX = await bar.evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).a);
+    expect(scaleX).toBeGreaterThan(0.2);
+    expect(scaleX).toBeLessThan(0.9);
+  });
+});

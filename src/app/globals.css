@@ -198,3 +198,30 @@ body {
   background-color: var(--accent-light);
   color: var(--text-primary);
 }
+
+/* ─── Scroll-driven utilities (progressive enhancement) ───
+   Todo lo de esta sección es decorativo: sin soporte, queda en su estado final. */
+.scroll-progress {
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  pointer-events: none;
+  z-index: 1001;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    @keyframes grow-progress {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
+    }
+
+    .scroll-progress {
+      animation: grow-progress linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+}
