@@ -415,10 +415,13 @@ body {
 [data-hero-char] {
   font-variation-settings: "wght" var(--base-w, 800), "wdth" 100;
 }
-@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
-  [data-hero-char] {
-    transition: font-variation-settings 320ms cubic-bezier(0.16, 1, 0.3, 1);
-  }
+/* El suavizado lo hace useVariableProximity (sin transición CSS, que se
+   reiniciaba en cada frame). Cada línea del titular del hero tiene alto fijo
+   (line-height 0.92 + padding 0.06em) y `contain: strict`: así es un límite de
+   relayout y el reacomodo de las letras no recalcula el layout de la página. */
+#hero h1 > span {
+  height: 0.98em;
+  contain: strict;
 }
 
 /* Hero: resplandor verde que sigue al cursor (--mx/--my de usePointerParallax) */
@@ -436,6 +439,7 @@ body {
     translate: calc(var(--mx, 50vw) - 280px) calc(var(--my, 40vh) - 280px);
     opacity: 0;
     pointer-events: none;
+    will-change: translate;
     transition:
       translate 700ms cubic-bezier(0.16, 1, 0.3, 1),
       opacity 400ms ease;
@@ -539,6 +543,7 @@ body {
       calc(var(--px, 0) * 18px * var(--depth, 1))
       calc(var(--py, 0) * 9px * var(--depth, 1));
     rotate: calc(var(--px, 0) * 2.2deg * var(--depth, 1));
+    will-change: translate, rotate;
     transition: translate 550ms cubic-bezier(0.16, 1, 0.3, 1), rotate 550ms cubic-bezier(0.16, 1, 0.3, 1);
   }
 }
