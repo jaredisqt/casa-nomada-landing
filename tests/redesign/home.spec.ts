@@ -120,3 +120,21 @@ test.describe("home: hero", () => {
     await expect(page.getByRole("link", { name: "Iniciar proyecto" })).toBeVisible();
   });
 });
+
+test.describe("home: conócenos", () => {
+  test("el manifiesto se enciende con el scroll y es legible como un solo texto", async ({ page }) => {
+    await page.goto("/");
+    const manifesto = page.locator("[data-word-reveal]");
+    await expect(manifesto).toContainText(
+      "En Casa Nómada, creemos que el éxito de una marca no se mide",
+    );
+    const first = manifesto.locator("span").first();
+    await manifesto.evaluate((el) => el.scrollIntoView({ block: "end", behavior: "instant" }));
+    await page.waitForTimeout(300);
+    const early = Number(await first.evaluate((el) => getComputedStyle(el).opacity));
+    await manifesto.evaluate((el) => el.scrollIntoView({ block: "start", behavior: "instant" }));
+    await page.waitForTimeout(300);
+    const late = Number(await first.evaluate((el) => getComputedStyle(el).opacity));
+    expect(late).toBeGreaterThan(early);
+  });
+});

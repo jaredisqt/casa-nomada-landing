@@ -1,8 +1,9 @@
 "use client";
 
 import Image from "next/image";
-import { m, useScroll, useTransform, Variants } from "framer-motion";
+import { m, useReducedMotion, useScroll, useTransform, Variants } from "framer-motion";
 import { useRef } from "react";
+import { ScrollWordReveal } from "@/components/motion/ScrollWordReveal";
 
 const containerVariants: Variants = {
   hidden: {},
@@ -33,12 +34,13 @@ export default function Conocenos() {
   });
 
   const yImage = useTransform(scrollYProgress, [0, 1], ["-10%", "10%"]);
+  const reduce = useReducedMotion();
 
   return (
     <section
       ref={containerRef}
       data-theme-section="light"
-      className="relative w-full overflow-hidden py-28 lg:py-40 border-t border-[var(--border)]"
+      className="relative w-full overflow-clip py-28 lg:py-40 border-t border-[var(--border)]"
     >
       {/* Subtle accent glow */}
       <div className="absolute top-1/4 left-0 w-80 h-80 bg-[var(--accent)]/[0.03] rounded-full blur-[100px] pointer-events-none" aria-hidden="true" />
@@ -79,22 +81,15 @@ export default function Conocenos() {
               </m.h2>
             </div>
 
-            <div className="flex flex-col gap-5">
+            <div className="flex flex-col gap-8">
+              <ScrollWordReveal
+                text="En Casa Nómada, creemos que el éxito de una marca no se mide solo en métricas o likes, sino en su capacidad para generar conversaciones genuinas y conexiones memorables con su audiencia."
+                className="font-bricolage font-semibold text-2xl md:text-3xl lg:text-[2.1rem] leading-[1.2] tracking-tight text-[var(--text-primary)]"
+              />
               <div className="overflow-hidden">
                 <m.p
                   variants={textRevealVariants}
-                  className="text-[var(--text-secondary)] text-base md:text-lg leading-relaxed"
-                >
-                  En Casa Nómada, creemos que el éxito de una marca no se mide
-                  solo en métricas o likes, sino en su capacidad para generar
-                  conversaciones genuinas y conexiones memorables con su
-                  audiencia.
-                </m.p>
-              </div>
-              <div className="overflow-hidden">
-                <m.p
-                  variants={textRevealVariants}
-                  className="text-[var(--text-secondary)] text-base md:text-lg leading-relaxed"
+                  className="text-[var(--text-secondary)] text-base md:text-lg leading-relaxed max-w-lg"
                 >
                   Combinamos análisis estratégico con dirección de arte premium
                   para crear ecosistemas digitales vivos, donde cada elemento
@@ -119,17 +114,11 @@ export default function Conocenos() {
             </m.div>
           </m.div>
 
-          {/* Visual Column */}
-          <m.div
-            className="relative order-1 lg:order-2 w-full h-[450px] md:h-[550px] lg:h-[650px]"
-            initial={{ opacity: 0, scale: 0.96 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 1.2, ease: [0.21, 0.47, 0.32, 0.98] }}
-            viewport={{ once: true, margin: "-100px" }}
-          >
+          {/* Visual Column: clip-path reveal (CSS) + parallax interno (Framer) */}
+          <div className="reveal-clip relative order-1 lg:order-2 w-full h-[450px] md:h-[550px] lg:h-[650px]">
             <div className="relative w-full h-full rounded-2xl lg:rounded-3xl overflow-hidden border border-[var(--border)]">
               <m.div
-                style={{ y: yImage, scale: 1.15 }}
+                style={reduce ? { scale: 1.05 } : { y: yImage, scale: 1.15 }}
                 className="absolute inset-0 w-full h-full"
               >
                 <Image
@@ -141,7 +130,7 @@ export default function Conocenos() {
                 />
               </m.div>
             </div>
-          </m.div>
+          </div>
         </div>
       </div>
     </section>

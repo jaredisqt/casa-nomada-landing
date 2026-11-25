@@ -226,6 +226,22 @@ body {
   }
 }
 
+/* Imagen que se "abre" al entrar al viewport */
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @keyframes clip-reveal {
+      from { clip-path: inset(16% 10% 16% 10% round 2rem); }
+      to { clip-path: inset(0 0 0 0 round 1.5rem); }
+    }
+
+    .reveal-clip {
+      animation: clip-reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 45%;
+    }
+  }
+}
+
 /* Hero: palabra monumental en contorno (decorativa) */
 .hero-outline {
   color: transparent;
