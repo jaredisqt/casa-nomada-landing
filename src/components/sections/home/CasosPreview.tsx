@@ -122,7 +122,7 @@ export default function CasosPreview() {
       <div
         className={
           pinned
-            ? "sticky top-0 flex h-svh flex-col justify-center overflow-clip pt-[5.5rem] pb-[clamp(2rem,9vh,6rem)]"
+            ? "sticky top-0 flex h-svh flex-col justify-center overflow-clip pt-[5.5rem] pb-[clamp(1rem,7vh,4rem)] short:pt-[5rem]"
             : "py-24 lg:py-32 overflow-clip"
         }
       >
@@ -135,14 +135,14 @@ export default function CasosPreview() {
             className="flex flex-col md:flex-row md:items-end justify-between gap-6"
           >
             <div>
-              <span className="inline-flex items-center gap-2 text-xs font-medium uppercase tracking-[0.25em] text-[var(--text-muted)] mb-4">
+              <span className="inline-flex items-center gap-2 text-xs font-medium uppercase tracking-[0.25em] text-[var(--text-muted)] mb-4 lg:short:mb-2">
                 <span className="w-6 h-px bg-[var(--accent)]" />
                 Portafolio
               </span>
-              <h2 className="font-bricolage font-extrabold text-3xl lg:text-6xl text-[var(--text-primary)] tracking-tight">
+              <h2 className="font-bricolage font-extrabold text-3xl lg:text-6xl lg:short:text-4xl text-[var(--text-primary)] tracking-tight">
                 Casos de Éxito
               </h2>
-              <p className="text-[var(--text-secondary)] mt-3 max-w-md text-base lg:text-lg">
+              <p className="text-[var(--text-secondary)] mt-3 max-w-md text-base lg:text-lg lg:short:mt-1.5 lg:short:text-base">
                 Marcas que confiaron en nuestra visión para escalar al siguiente nivel.
               </p>
             </div>
@@ -158,7 +158,7 @@ export default function CasosPreview() {
         </div>
 
         <div
-          className={pinned ? "mt-8" : "mt-12 horizontal-scroll"}
+          className={pinned ? "mt-8 short:mt-5" : "mt-12 horizontal-scroll"}
           style={pinned ? undefined : { scrollPaddingLeft: `${paddingLeft}px` }}
         >
           <m.div
@@ -178,7 +178,7 @@ export default function CasosPreview() {
                   data-cursor="Ver caso"
                   className="group block"
                 >
-                  <div className="relative w-full aspect-[4/3] lg:aspect-auto lg:h-[44vh] lg:[@media(max-height:820px)]:h-[34vh] lg:min-h-[240px] lg:max-h-[420px] rounded-2xl lg:rounded-3xl overflow-hidden mb-5 lg:mb-7 bg-[var(--bg-secondary)] border border-[var(--border)]">
+                  <div className="relative w-full aspect-[4/3] lg:aspect-auto lg:h-[44vh] lg:min-h-[260px] lg:max-h-[420px] rounded-2xl lg:rounded-3xl overflow-hidden mb-5 lg:mb-7 lg:short:mb-4 bg-[var(--bg-secondary)] border border-[var(--border)]">
                     {study.mediaType === "video" ? (
                       <LazyVideo
                         src={study.mediaSrc}
@@ -229,7 +229,7 @@ export default function CasosPreview() {
               <Link
                 href="/contacto"
                 data-cursor="Hablemos"
-                className="flex aspect-[3/4] lg:aspect-auto lg:h-[44vh] lg:[@media(max-height:820px)]:h-[34vh] lg:min-h-[240px] lg:max-h-[420px] flex-col justify-between rounded-2xl lg:rounded-3xl border border-dashed border-[var(--border)] p-8 text-[var(--text-primary)] hover:bg-[var(--bg-secondary)] transition-colors"
+                className="flex aspect-[3/4] lg:aspect-auto lg:h-[44vh] lg:min-h-[260px] lg:max-h-[420px] flex-col justify-between rounded-2xl lg:rounded-3xl border border-dashed border-[var(--border)] p-8 text-[var(--text-primary)] hover:bg-[var(--bg-secondary)] transition-colors"
               >
                 <span className="text-xs uppercase tracking-[0.25em] text-[var(--text-muted)]">
                   Siguiente caso

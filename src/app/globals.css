@@ -68,6 +68,9 @@ body,
   --accent: #475C4D;
 }
 
+/* Pantallas bajas (p. ej. 1280×612 en portátiles con escala 150%) */
+@custom-variant short (@media (max-height: 720px));
+
 @theme {
   --font-bricolage: var(--font-bricolage), sans-serif;
   --font-sans: var(--font-inter), sans-serif;
