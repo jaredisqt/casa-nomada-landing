@@ -1,0 +1,163 @@
+/* ─── Laboratorio de hero (/hero-lab) ───
+   Todo el movimiento es decorativo: estado estático por defecto y animación
+   solo dentro de prefers-reduced-motion: no-preference (y @supports para las
+   scroll-driven animations). Solo se animan transform, opacity, clip-path y
+   propiedades registradas. */
+
+/* Entrada común: sube y aparece */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes lab-rise {
+    from { opacity: 0; transform: translateY(28px); }
+  }
+  .lab-rise { animation: lab-rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) both; }
+}
+
+/* ─── B · Linterna ───
+   La sombra tapa el trabajo (oscura y en gris vía backdrop-filter) y su máscara
+   radial abre un agujero donde está el cursor. Radio y posición son propiedades
+   registradas para poder interpolarlas. */
+@property --spot-r { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --mouse-x { syntax: "<percentage>"; inherits: true; initial-value: 72%; }
+@property --mouse-y { syntax: "<percentage>"; inherits: true; initial-value: 42%; }
+
+.lab-spot {
+  --spot-r: 30vmin;
+}
+.lab-spot-shade {
+  background: rgb(18 18 18 / 0.84);
+  -webkit-backdrop-filter: grayscale(1);
+  backdrop-filter: grayscale(1);
+  -webkit-mask-image: radial-gradient(circle var(--spot-r) at var(--mouse-x) var(--mouse-y), transparent 55%, #000 100%);
+  mask-image: radial-gradient(circle var(--spot-r) at var(--mouse-x) var(--mouse-y), transparent 55%, #000 100%);
+}
+/* Con puntero fino el foco sigue al cursor y crece al entrar */
+.lab-spot[data-pointer="fine"] { --spot-r: 0px; }
+.lab-spot[data-pointer="fine"][data-lit] { --spot-r: 24vmin; }
+@media (prefers-reduced-motion: no-preference) {
+  .lab-spot-shade { transition: --spot-r 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+  /* Sin puntero fino (táctil) el foco deriva solo, despacio */
+  @keyframes lab-spot-drift {
+    0%, 100% { --mouse-x: 72%; --mouse-y: 40%; }
+    33% { --mouse-x: 30%; --mouse-y: 30%; }
+    66% { --mouse-x: 55%; --mouse-y: 70%; }
+  }
+  .lab-spot:not([data-pointer="fine"]) .lab-spot-shade { animation: lab-spot-drift 14s ease-in-out infinite; }
+}
+.lab-spot[data-lit] .lab-spot-hint { opacity: 0.35; }
+.lab-spot-hint { transition: opacity 0.3s; }
+
+/* ─── C · Puerta ───
+   Estático: un arco (inset + radios superiores) con video. Con soporte, el
+   escenario se fija 160vh y scroll(root) abre la puerta. */
+.lab-door-media {
+  --arch: inset(8% 38% 0% 38% round 12vw 12vw 0 0);
+  clip-path: var(--arch);
+}
+/* En móvil el titular va arriba y el arco debajo, más ancho */
+@media (max-width: 767px) {
+  .lab-door-media { --arch: inset(29% 22% 37% 22% round 28vw 28vw 0 0); }
+}
+.lab-door-caption { opacity: 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: scroll()) and (animation-range: 0% 100%)) {
+    .lab-door { height: calc(100svh - 5.5rem + 160vh); }
+    .lab-door-stage { position: sticky; top: 5.5rem; }
+
+    @keyframes lab-door-open {
+      0% { clip-path: var(--arch); }
+      70%, 100% { clip-path: inset(0% 0% 0% 0% round 0 0 0 0); }
+    }
+    @keyframes lab-door-left {
+      to { transform: translateX(-45vw); opacity: 0; }
+    }
+    @keyframes lab-door-right {
+      to { transform: translateX(45vw); opacity: 0; }
+    }
+    @keyframes lab-fade-out {
+      to { opacity: 0; transform: translateY(20px); }
+    }
+    @keyframes lab-door-caption {
+      0%, 72% { opacity: 0; transform: translateY(30px); }
+      88%, 100% { opacity: 1; transform: none; }
+    }
+    .lab-door-media {
+      animation: lab-door-open linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 160vh;
+    }
+    .lab-door-left {
+      animation: lab-door-left linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 100vh;
+    }
+    .lab-door-right {
+      animation: lab-door-right linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 100vh;
+    }
+    .lab-door-meta {
+      animation: lab-fade-out linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 30vh;
+    }
+    .lab-door-caption {
+      animation: lab-door-caption linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 160vh;
+    }
+  }
+}
+
+/* ─── D · Índice ─── */
+.lab-index-item { color: color-mix(in srgb, var(--text-primary) 22%, transparent); }
+.lab-index-item[data-active] { color: var(--text-primary); }
+.lab-index-item[data-active] .lab-index-name { color: var(--accent); }
+.lab-index-item:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.lab-index-media { opacity: 0; }
+.lab-index-media[data-active] { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .lab-index-item { transition: color 0.3s; }
+  .lab-index-name { display: inline-block; transition: translate 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+  .lab-index-item[data-active] .lab-index-name { translate: 0.12em 0; }
+  .lab-index-media {
+    scale: 1.08;
+    transition: opacity 0.6s ease, scale 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .lab-index-media[data-active] { scale: 1; }
+}
+
+/* ─── E · Profundidad ───
+   Cada capa sube con el scroll según --speed (transform); el cursor la mueve
+   según --depth (translate/rotate de .hero-tilt, en globals.css). La entrada
+   usa `scale`/`opacity` en la card para no pisar ninguno de los dos. */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes lab-depth-in {
+    from { opacity: 0; scale: 0.7; }
+  }
+  .lab-depth-card {
+    animation: lab-depth-in 1.1s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc(var(--i) * 90ms + 150ms);
+  }
+
+  @supports ((animation-timeline: scroll()) and (animation-range: 0% 100%)) {
+    @keyframes lab-depth-rise {
+      to { transform: translateY(calc(var(--speed) * -45vh)); }
+    }
+    .lab-depth-layer {
+      animation: lab-depth-rise linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 100vh;
+    }
+    .lab-depth-copy {
+      --speed: 0.25;
+      animation: lab-depth-rise linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 100vh;
+    }
+  }
+}
+@media (max-width: 767px) {
+  /* En móvil el collage queda detrás del texto, más tenue */
+  .lab-depth-layer { opacity: 0.35; }
+}
