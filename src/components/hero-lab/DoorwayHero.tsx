@@ -1,7 +1,7 @@
 import { HeroCtas, SUBTITLE, TITLE } from "./shared";
 
 /**
- * C · Puerta. Un arco —la puerta de la "casa"— con video en medio de un
+ * C · Puerta. Un arco la puerta de la "casa" con video en medio de un
  * titular partido en dos columnas. Al bajar (escenario fijo), las palabras se
  * apartan hacia los lados y el arco se abre hasta llenar la pantalla.
  * Sin scroll-driven animations o con reduced motion queda el arco estático.
