@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { m, useMotionValue, useScroll, useTransform } from "framer-motion";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { ViewTransition, useCallback, useEffect, useRef, useState } from "react";
 import LazyVideo from "@/components/ui/LazyVideo";
 import { useIsDesktop } from "@/components/motion/useIsDesktop";
 import { usePrefersReducedMotion } from "@/components/motion/usePrefersReducedMotion";
@@ -178,34 +178,36 @@ export default function CasosPreview() {
                   data-cursor="Ver caso"
                   className="group block"
                 >
-                  <div className="relative w-full aspect-[4/3] lg:aspect-auto lg:h-[44vh] lg:min-h-[260px] lg:max-h-[420px] rounded-2xl lg:rounded-3xl overflow-hidden mb-5 lg:mb-7 lg:short:mb-4 bg-[var(--bg-secondary)] border border-[var(--border)]">
-                    {study.mediaType === "video" ? (
-                      <LazyVideo
-                        src={study.mediaSrc}
-                        aria-label={`Video del caso de ${study.title}`}
-                        className="absolute inset-0 w-full h-full transition-transform duration-700 group-hover:scale-105"
-                      />
-                    ) : (
-                      <Image
-                        src={study.mediaSrc}
-                        alt={`Caso de estudio: ${study.title}`}
-                        fill
-                        sizes="(max-width: 640px) 80vw, (max-width: 1024px) 50vw, 38vw"
-                        className="object-cover transition-transform duration-700 group-hover:scale-105"
-                      />
-                    )}
+                  <ViewTransition name={`case-media-${study.id}`} default="none">
+                    <div className="relative w-full aspect-[4/3] lg:aspect-auto lg:h-[44vh] lg:min-h-[260px] lg:max-h-[420px] rounded-2xl lg:rounded-3xl overflow-hidden mb-5 lg:mb-7 lg:short:mb-4 bg-[var(--bg-secondary)] border border-[var(--border)]">
+                      {study.mediaType === "video" ? (
+                        <LazyVideo
+                          src={study.mediaSrc}
+                          aria-label={`Video del caso de ${study.title}`}
+                          className="absolute inset-0 w-full h-full transition-transform duration-700 group-hover:scale-105"
+                        />
+                      ) : (
+                        <Image
+                          src={study.mediaSrc}
+                          alt={`Caso de estudio: ${study.title}`}
+                          fill
+                          sizes="(max-width: 640px) 80vw, (max-width: 1024px) 50vw, 38vw"
+                          className="object-cover transition-transform duration-700 group-hover:scale-105"
+                        />
+                      )}
 
-                    {/* Client logo badge — top right */}
-                    <div className="absolute top-4 right-4 bg-white/90 backdrop-blur-sm rounded-xl px-3 py-2 shadow-sm border border-white/50">
-                      <Image
-                        src={study.logoSrc}
-                        alt={study.logoAlt}
-                        width={72}
-                        height={24}
-                        className="h-5 w-auto object-contain brightness-0"
-                      />
+                      {/* Client logo badge — top right */}
+                      <div className="absolute top-4 right-4 bg-white/90 backdrop-blur-sm rounded-xl px-3 py-2 shadow-sm border border-white/50">
+                        <Image
+                          src={study.logoSrc}
+                          alt={study.logoAlt}
+                          width={72}
+                          height={24}
+                          className="h-5 w-auto object-contain brightness-0"
+                        />
+                      </div>
                     </div>
-                  </div>
+                  </ViewTransition>
 
                   <div className="flex items-start justify-between gap-4 px-1">
                     <div>

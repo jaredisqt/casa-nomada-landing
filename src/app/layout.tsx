@@ -41,7 +41,7 @@ export default function RootLayout({
       data-scroll-behavior="smooth"
       className={`${bricolageGrotesque.variable} ${inter.variable}`}
     >
-      <body className="font-sans antialiased bg-[var(--bg-primary)] text-[var(--text-primary)] min-h-screen relative noise-overlay overflow-x-hidden">
+      <body className="font-sans antialiased bg-[var(--bg-primary)] text-[var(--text-primary)] min-h-screen relative noise-overlay overflow-x-clip">
         <Providers>
           <div className="relative ">
             <Navbar />

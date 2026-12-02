@@ -5,6 +5,7 @@ import { SpotlightHero } from "@/components/hero-lab/SpotlightHero";
 import { DoorwayHero } from "@/components/hero-lab/DoorwayHero";
 import { IndexHero } from "@/components/hero-lab/IndexHero";
 import { DepthHero } from "@/components/hero-lab/DepthHero";
+import { JourneyHero } from "@/components/hero-lab/JourneyHero";
 import { CursorFollower } from "@/components/motion/CursorFollower";
 import "@/components/hero-lab/hero-lab.css";
 
@@ -19,13 +20,14 @@ const VARIANTS = {
   c: { name: "Puerta", note: "Un arco se abre a pantalla completa al bajar", Component: DoorwayHero },
   d: { name: "Índice", note: "Los servicios cambian la imagen al pasar", Component: IndexHero },
   e: { name: "Profundidad", note: "Collage en capas con parallax", Component: DepthHero },
+  f: { name: "Viaje", note: "El scroll avanza en 3D hasta entrar por una ventana", Component: JourneyHero },
 } as const;
 
 type Key = keyof typeof VARIANTS;
 
 /**
  * Laboratorio interno (noindex) para comparar propuestas de hero en vivo.
- * Cambia de variante con ?v=a…e.
+ * Cambia de variante con ?v=a…f.
  */
 export default async function HeroLabPage({
   searchParams,
@@ -33,7 +35,7 @@ export default async function HeroLabPage({
   searchParams: Promise<{ v?: string }>;
 }) {
   const { v } = await searchParams;
-  const key: Key = v && v in VARIANTS ? (v as Key) : "b";
+  const key: Key = v && v in VARIANTS ? (v as Key) : "f";
   const { Component } = VARIANTS[key];
 
   return (

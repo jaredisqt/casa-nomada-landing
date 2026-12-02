@@ -161,3 +161,103 @@
   /* En móvil el collage queda detrás del texto, más tenue */
   .lab-depth-layer { opacity: 0.35; }
 }
+
+/* ─── F · Viaje ───
+   `perspective` en el escenario y `preserve-3d` en el mundo: cada elemento está
+   a su profundidad real (--z) y el scroll solo mueve el mundo hacia la cámara.
+   El parallax sale de la perspectiva, no de velocidades inventadas.
+   La ventana está a --travel: cuando el mundo avanza esa distancia queda en
+   z = 0, es decir, exactamente del tamaño del escenario.
+   No poner opacity, filter ni overflow en el mundo: aplanarían el 3D. */
+.lab-trip-stage { perspective: 1000px; }
+.lab-trip-world { transform-style: preserve-3d; }
+.lab-trip-window { transform: translateZ(calc(var(--travel) * -1)); }
+.lab-trip-photo {
+  width: 20vw;
+  opacity: var(--fog);
+  transform: translate(-50%, -50%) translate3d(var(--x), var(--y), var(--z));
+}
+.lab-trip-word { display: none; }
+.lab-trip-arrival { visibility: hidden; }
+@media (max-width: 767px) {
+  /* Más anchas, así que se separan más del centro */
+  .lab-trip-photo {
+    width: 40vw;
+    transform: translate(-50%, -50%) translate3d(calc(var(--x) + var(--side) * 10vw), var(--y), var(--z));
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: scroll()) and (animation-range: 0% 100%)) {
+    .lab-trip {
+      height: calc(max(100svh - 5.5rem, 34rem) + 340vh);
+      /* `contain` = el tramo en que el escenario está fijo. El inset descuenta
+         el hueco del navbar para que empiece en scroll 0. */
+      view-timeline: --trip block;
+      view-timeline-inset: 5.5rem 0px;
+    }
+    .lab-trip-stage { position: sticky; top: 5.5rem; }
+
+    @keyframes lab-trip-travel {
+      to { transform: translateZ(var(--travel)); }
+    }
+    .lab-trip-world {
+      animation: lab-trip-travel linear both;
+      animation-timeline: --trip;
+      animation-range: contain 0% contain calc(var(--arrive) * 1%);
+    }
+
+    /* Salen de la niebla al acercarse y se apagan antes de tocar la cámara */
+    @keyframes lab-trip-photo {
+      0% { opacity: var(--fog); }
+      50%, 80% { opacity: 1; visibility: visible; }
+      100% { opacity: 0; visibility: hidden; }
+    }
+    .lab-trip-photo {
+      animation: lab-trip-photo linear both;
+      animation-timeline: --trip;
+      animation-range: contain 0% contain calc(var(--out) * 1%);
+    }
+
+    @keyframes lab-trip-word {
+      0% { opacity: 0; visibility: hidden; }
+      40%, 70% { opacity: 1; visibility: visible; }
+      100% { opacity: 0; visibility: hidden; }
+    }
+    .lab-trip-word {
+      display: grid;
+      /* A más de media altura del centro: nunca cae sobre la ventana */
+      transform: translate3d(0, calc(var(--side) * 60svh), var(--z));
+      animation: lab-trip-word linear both;
+      animation-timeline: --trip;
+      animation-range: contain calc(var(--in) * 1%) contain calc(var(--out) * 1%);
+    }
+
+    @keyframes lab-trip-leave {
+      0%, 30% { opacity: 1; visibility: visible; }
+      100% { opacity: 0; visibility: hidden; }
+    }
+    .lab-trip-title {
+      animation: lab-trip-leave linear both;
+      animation-timeline: --trip;
+      animation-range: contain 0% contain calc(var(--out) * 1%);
+    }
+    /* `visibility` saca los botones del foco cuando ya no se ven */
+    .lab-trip-meta,
+    .lab-trip-hint {
+      animation: lab-trip-leave linear both;
+      animation-timeline: --trip;
+      animation-range: contain 0% contain 7%;
+    }
+
+    @keyframes lab-trip-arrive {
+      from { opacity: 0; visibility: hidden; transform: translateY(2rem); }
+      to { opacity: 1; visibility: visible; transform: none; }
+    }
+    .lab-trip-arrival {
+      animation: lab-trip-arrive linear both;
+      animation-timeline: --trip;
+      animation-range: contain calc(var(--arrive) * 1%) contain 95%;
+    }
+  }
+}

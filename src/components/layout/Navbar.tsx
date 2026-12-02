@@ -78,13 +78,8 @@ export function Navbar() {
     () => false
   );
 
-  const [isOpen, setIsOpen] = useState(false);
-
-  useEffect(() => {
-    if (!isMobile) {
-      setIsOpen(false);
-    }
-  }, [isMobile]);
+  const [isOpenState, setIsOpen] = useState(false);
+  const isOpen = isMobile && isOpenState;
 
   const navRef = useRef<HTMLElement>(null);
 
@@ -129,9 +124,11 @@ export function Navbar() {
     meta.content = '#FAF8F5';
   }, [isOpen, isScrolled]);
 
-  // Scroll to top on route change
+  // Scroll to top on route change (preserve hash deep-links like /clientes#7quince)
   useEffect(() => {
-    window.scrollTo(0, 0);
+    if (!window.location.hash) {
+      window.scrollTo(0, 0);
+    }
   }, [pathname]);
 
   const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
@@ -165,7 +162,10 @@ export function Navbar() {
     <header
       ref={navRef}
       className="theme-lock-light fixed top-0 left-0 right-0 z-[1000] pointer-events-none"
-      style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}
+      style={{
+        paddingTop: "env(safe-area-inset-top, 0px)",
+        viewTransitionName: "site-header",
+      }}
     >
       {/* Floating Island Pill */}
       <div

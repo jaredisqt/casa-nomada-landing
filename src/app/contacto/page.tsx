@@ -1,18 +1,17 @@
 import type { Metadata } from "next";
 import Contacto from "@/components/sections/Contacto";
-import { Footer } from "@/components/layout/Footer";
+import { SecondaryPageShell } from "@/components/layout/SecondaryPageShell";
 
 export const metadata: Metadata = {
   title: "Contacto | Casa Nómada",
   description:
-    "Ponte en contacto con Casa Nómada — hablemos de tu próximo proyecto creativo.",
+    "Iniciemos la conversación — cuéntanos sobre tu proyecto de branding, estrategia, contenido o desarrollo web en Villahermosa y Monterrey.",
 };
 
 export default function ContactoPage() {
   return (
-    <>
+    <SecondaryPageShell>
       <Contacto />
-      <Footer />
-    </>
+    </SecondaryPageShell>
   );
 }

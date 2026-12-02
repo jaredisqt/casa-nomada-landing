@@ -156,7 +156,7 @@ export function AnimatedTestimonials({
 
                   <div className="relative mb-6 flex-1">
                     <Quote className="absolute -top-4 -left-4 h-12 w-12 text-[var(--border)] rotate-180 -z-10 transition-colors" />
-                    <p className="relative z-10 text-lg font-medium leading-relaxed text-[var(--text-secondary)] group-hover:text-[var(--text-primary)] transition-colors">"{testimonial.content}"</p>
+                    <p className="relative z-10 text-lg font-medium leading-relaxed text-[var(--text-secondary)] group-hover:text-[var(--text-primary)] transition-colors">&ldquo;{testimonial.content}&rdquo;</p>
                   </div>
 
                   <Separator className="my-4 bg-[var(--border)]" />
