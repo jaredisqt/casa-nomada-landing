@@ -14,6 +14,7 @@ import { RollingLabel } from "@/components/motion/RollingLabel";
 import { ShowreelDialog, openShowreel } from "@/components/motion/ShowreelDialog";
 import "./hero.css";
 import { Pausa } from "@/components/ui/Pausa";
+import { PenUnderline } from "@/components/ui/PausaDetails";
 
 const TITLE = "Creatividad que transforma marcas.";
 
@@ -217,7 +218,7 @@ export default function Hero() {
 
       {/* Pausa entre la galería y el showreel */}
       <Pausa>
-        Cada marca que tocamos empieza con una conversación y termina en algo que se reconoce sin leer su nombre.
+        Cada marca que tocamos empieza con una conversación y termina en algo que se reconoce <PenUnderline>sin leer su nombre</PenUnderline>.
       </Pausa>
 
       {/* ─── 3. Showreel: se abre a pantalla completa al llegar ─── */}

@@ -11,6 +11,7 @@ import { usePrefersReducedMotion } from "@/components/motion/usePrefersReducedMo
 import LazyVideo from "@/components/ui/LazyVideo";
 import ServiciosHero from "@/components/sections/servicios/ServiciosHero";
 import { Pausa } from "@/components/ui/Pausa";
+import { PenCircle, SpinStar } from "@/components/ui/PausaDetails";
 
 
 export default function Servicios() {
@@ -22,7 +23,7 @@ export default function Servicios() {
       <div className="svc-after">
 
       <Pausa>
-        Cinco disciplinas, una sola conversación sobre tu marca.
+        Cinco disciplinas, una sola conversación sobre tu marca. <SpinStar />
       </Pausa>
 
       {/* Anclas de compatibilidad si un enlace apunta a IDs alternativos */}
@@ -38,7 +39,7 @@ export default function Servicios() {
       </div>
 
       <Pausa>
-        Ningún servicio vive aislado: lo que se decide en estrategia se nota en cada pieza.
+        Ningún servicio vive aislado: lo que se decide en <PenCircle>estrategia</PenCircle> se nota en cada pieza.
       </Pausa>
 
       {/* ─── 3. METODOLOGÍA INTEGRAL (SUPERFICIE INK) ─── */}
@@ -151,19 +152,6 @@ function ServiceChapter({
               <p className="mt-5 text-sm text-[var(--text-muted)]">
                 {service.deliverables.slice(0, 3).join(" · ")}
               </p>
-            </div>
-
-            <div className="pt-2">
-              <Magnetic className="inline-flex">
-                <Link
-                  href={`/contacto?servicio=${service.id}`}
-                  data-cursor="Cotizar"
-                  style={{ backgroundColor: service.palette.cardBg }}
-                  className="inline-flex items-center gap-2.5 text-white px-7 py-3.5 rounded-full text-sm font-semibold hover:brightness-110 active:scale-[0.97] transition-all duration-200 shadow-md group"
-                >
-                  <span>{`Cotizar ${service.shortLabel}`}</span>
-                </Link>
-              </Magnetic>
             </div>
           </div>
 

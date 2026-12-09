@@ -1,12 +1,10 @@
 "use client";
 
-import { useEffect, useRef, type RefObject } from "react";
+import { useEffect, type RefObject } from "react";
 import Image from "next/image";
-import Link from "next/link";
-import { MapPin, X } from "lucide-react";
+import { X } from "lucide-react";
 import type { FlagshipCase } from "@/data/cases";
 import { BrandMark } from "@/components/ui/BrandMark";
-import LazyVideo from "@/components/ui/LazyVideo";
 
 let supportsDisplayTransitionCache: boolean | undefined;
 
@@ -73,14 +71,26 @@ export function CaseDetailDialog({
   activeCase,
   onClosed,
 }: CaseDetailDialogProps) {
-  const videoRef = useRef<HTMLVideoElement>(null);
+  // La ficha solo muestra fotos: la principal (o la primera de la galería si
+  // la principal es un video) y hasta tres más debajo.
+  const images = activeCase
+    ? [
+        ...(activeCase.mediaType === "image"
+          ? [{ src: activeCase.mediaSrc, alt: `Caso ${activeCase.name}` }]
+          : []),
+        ...activeCase.gallery
+          .filter((shot) => shot.type === "image")
+          .map((shot) => ({ src: shot.src, alt: shot.caption })),
+      ].filter((img, i, all) => all.findIndex((o) => o.src === img.src) === i)
+    : [];
+  const mainImage = images[0];
+  const stripImages = images.slice(1, 4);
 
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
 
     const handleClose = () => {
-      videoRef.current?.pause();
       dialog.returnValue = "";
       onClosed();
     };
@@ -176,65 +186,45 @@ export function CaseDetailDialog({
             </button>
           </div>
 
-          {/* Media principal */}
-          <div className="relative w-full aspect-video min-h-[220px] rounded-2xl lg:rounded-3xl overflow-hidden bg-[var(--bg-secondary)] border border-[var(--border)] mb-4">
-            {activeCase.mediaType === "video" ? (
-              <video
-                ref={videoRef}
-                src={activeCase.mediaSrc}
-                aria-label={`Video del caso ${activeCase.name}`}
-                autoPlay
-                loop
-                muted
-                playsInline
-                controls
-                className="w-full h-full object-cover"
-              />
-            ) : (
+          {/* Media principal: solo imágenes en la ficha */}
+          {mainImage && (
+            <div className="relative w-full aspect-video min-h-[220px] rounded-2xl lg:rounded-3xl overflow-hidden bg-[var(--bg-secondary)] border border-[var(--border)] mb-4">
               <Image
-                src={activeCase.mediaSrc}
-                alt={`Caso ${activeCase.name}`}
+                src={mainImage.src}
+                alt={mainImage.alt}
                 fill
                 sizes="(max-width: 1024px) 94vw, 920px"
                 className="object-cover"
               />
-            )}
-          </div>
+            </div>
+          )}
 
-          {/* Tira de imágenes/videos adicionales del caso */}
-          {activeCase.gallery.length > 0 && (
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 mb-8">
-              {activeCase.gallery.map((shot) => (
+          {/* Tira de imágenes adicionales del caso */}
+          {stripImages.length > 0 && (
+            <div
+              className={`grid grid-cols-1 gap-3.5 mb-8 ${
+                stripImages.length === 1 ? "" : stripImages.length === 2 ? "sm:grid-cols-2" : "sm:grid-cols-3"
+              }`}
+            >
+              {stripImages.map((shot) => (
                 <div
-                  key={shot.src + shot.caption}
+                  key={shot.src}
                   className="relative aspect-[4/3] min-h-[140px] rounded-2xl overflow-hidden border border-[var(--border)] bg-[var(--bg-secondary)]"
                 >
-                  {shot.type === "video" ? (
-                    <LazyVideo
-                      src={shot.src}
-                      aria-label={shot.caption}
-                      className="absolute inset-0 w-full h-full"
-                    />
-                  ) : (
-                    <Image
-                      src={shot.src}
-                      alt={shot.caption}
-                      fill
-                      sizes="(max-width: 640px) 90vw, 300px"
-                      className="object-cover"
-                    />
-                  )}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-transparent" />
-                  <span className="absolute bottom-2.5 left-3 right-3 text-[11px] font-medium text-white leading-snug">
-                    {shot.caption}
-                  </span>
+                  <Image
+                    src={shot.src}
+                    alt={shot.alt}
+                    fill
+                    sizes="(max-width: 640px) 90vw, 300px"
+                    className="object-cover"
+                  />
                 </div>
               ))}
             </div>
           )}
 
           {/* Reto / Solución */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] p-6">
               <span className="text-xs font-mono uppercase tracking-[0.2em] text-[var(--accent)] block mb-2">
                 El Reto
@@ -250,34 +240,6 @@ export function CaseDetailDialog({
               <p className="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed">
                 {activeCase.solution}
               </p>
-            </div>
-          </div>
-
-          {/* Entregables + CTA */}
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pt-6 border-t border-[var(--border)]">
-            <div className="flex flex-wrap gap-2">
-              {activeCase.deliverables.map((item) => (
-                <span
-                  key={item}
-                  className="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-[var(--border)] text-[var(--text-primary)]"
-                >
-                  {item}
-                </span>
-              ))}
-            </div>
-
-            <div className="flex flex-wrap items-center gap-4">
-              <span className="inline-flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
-                <MapPin className="w-3.5 h-3.5 text-[var(--accent)]" aria-hidden="true" />
-                {activeCase.location}
-              </span>
-              <Link
-                href={`/contacto?proyecto=${activeCase.id}`}
-                onClick={() => void closeCaseDialog(dialogRef.current)}
-                className="inline-flex items-center gap-2 bg-[var(--accent)] text-white px-6 py-3 rounded-full text-xs sm:text-sm font-semibold hover:brightness-110 transition-all"
-              >
-                <span>Crear un proyecto similar</span>
-              </Link>
             </div>
           </div>
         </div>

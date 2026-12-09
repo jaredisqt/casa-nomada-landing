@@ -27,6 +27,7 @@ import { TiltCard } from "@/components/motion/TiltCard";
 import { usePrefersReducedMotion } from "@/components/motion/usePrefersReducedMotion";
 import LazyVideo from "@/components/ui/LazyVideo";
 import { Pausa } from "@/components/ui/Pausa";
+import { Highlight, ImagePill } from "@/components/ui/PausaDetails";
 import ClientesHero from "@/components/sections/clientes/ClientesHero";
 import CasesPanels from "@/components/sections/clientes/CasesPanels";
 
@@ -143,7 +144,7 @@ export default function Clientes() {
       <ClientesHero />
 
       <Pausa>
-        Detrás de cada caso hay un equipo que nos confió su marca.
+        Detrás de cada caso hay un equipo <ImagePill src="/nosotros.jpg" /> que nos confió su marca.
       </Pausa>
 
       {/* ─── 2. HISTORIAS DE ÉXITO CON GALERÍA MULTI-IMAGEN POR CASO ─── */}
@@ -275,7 +276,7 @@ export default function Clientes() {
       </section>
 
       <Pausa>
-        El archivo sigue creciendo, un proyecto a la vez.
+        El archivo sigue creciendo, <Highlight>un proyecto a la vez</Highlight>.
       </Pausa>
 
       {/* ─── 4. CUADRÍCULA EDITORIAL DE MARCAS ALIADAS (SIN MARQUEE) ─── */}

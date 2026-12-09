@@ -84,9 +84,10 @@ export function useVariableProximity(
         k[i] = cur;
 
         if (isStatic[i]) {
-          // Fuentes estáticas (Awesome Serif) no tienen eje de peso: se imita el
-          // mismo gesto que Bricolage (más peso y más estrecha cerca del cursor)
-          // engrosando el trazo con text-stroke y estrechando con scale. Ambos
+          // Fuentes estáticas (Awesome Serif) no tienen eje de peso: parten en
+          // "negrita" con un text-stroke base (ver globals.css) y, como
+          // Bricolage (800 → 300), se aligeran y estrechan cerca del cursor
+          // reduciendo ese trazo y con scale. Ambos
           // son solo de pintura/GPU: no reacomodan el texto ni chocan con el
           // `transform` de la entrada de Framer Motion.
           const q = Math.round(cur * STEPS);
@@ -98,7 +99,7 @@ export function useVariableProximity(
             continue;
           }
           const s = q / STEPS;
-          chars[i].style.setProperty("-webkit-text-stroke", `${(0.05 * s).toFixed(4)}em currentColor`);
+          chars[i].style.setProperty("-webkit-text-stroke", `${(0.05 * (1 - s)).toFixed(4)}em currentColor`);
           chars[i].style.scale = `${(1 - 0.08 * s).toFixed(4)} 1`;
           continue;
         }

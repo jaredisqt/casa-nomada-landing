@@ -93,9 +93,9 @@ export const FLAGSHIP_CASES: FlagshipCase[] = [
         caption: "Fotografía estacional de producto",
       },
       {
-        src: "/work-media/work-3.mp4",
-        type: "video",
-        caption: "Piezas verticales sensoriales",
+        src: "/work-media/work-4.jpg",
+        type: "image",
+        caption: "Repostería de temporada",
       },
     ],
     summary:

@@ -42,7 +42,7 @@ test.describe("vistas secundarias: tipografía, layout real y cero overflow hori
 });
 
 test.describe("/servicios: capítulos de las disciplinas", () => {
-  test("muestra las 5 disciplinas con su pieza visual y enlace contextual", async ({
+  test("muestra las 5 disciplinas con su pieza visual", async ({
     page,
   }) => {
     await page.goto("/servicios");
@@ -58,8 +58,6 @@ test.describe("/servicios: capítulos de las disciplinas", () => {
       .boundingBox();
     expect(firstMediaBox?.height ?? 0).toBeGreaterThanOrEqual(200);
 
-    const quoteLink = page.locator('article#branding a[href="/contacto?servicio=branding"]');
-    await expect(quoteLink).toBeVisible();
   });
 });
 

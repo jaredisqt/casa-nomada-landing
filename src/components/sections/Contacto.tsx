@@ -21,6 +21,7 @@ import { usePointerParallax } from "@/components/motion/usePointerParallax";
 import { useVariableProximity } from "@/components/motion/useVariableProximity";
 import { BrandMark } from "@/components/ui/BrandMark";
 import { Pausa } from "@/components/ui/Pausa";
+import { TypingDots } from "@/components/ui/PausaDetails";
 
 const HERO_LINES: { word: string; accent?: boolean }[][] = [
   [{ word: "Hagamos" }, { word: "ruido" }],
@@ -664,7 +665,7 @@ export default function Contacto() {
       </section>
 
       <Pausa>
-        No hace falta tenerlo todo resuelto para escribirnos; para eso es la primera conversación.
+        No hace falta tenerlo todo resuelto para escribirnos; para eso es la primera conversación. <TypingDots />
       </Pausa>
 
       {/* ─── 3. PREGUNTAS FRECUENTES CON AMPLIO ESPACIO INFERIOR ─── */}

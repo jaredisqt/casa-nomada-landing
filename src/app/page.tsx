@@ -3,6 +3,7 @@ import Hero from "@/components/sections/Hero";
 import Conocenos from "@/components/sections/home/Conocenos";
 import MarqueeBand from "@/components/sections/home/MarqueeBand";
 import { Pausa } from "@/components/ui/Pausa";
+import { VideoPill } from "@/components/ui/VideoPill";
 import { Footer } from "@/components/layout/Footer";
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
 import { ScrollProgress } from "@/components/motion/ScrollProgress";
@@ -30,7 +31,7 @@ export default function HomePage() {
         <QueHacemos />
         <Impacto />
         <Pausa theme="ink">
-          Las cifras cuentan una parte. El resto se ve en el trabajo.
+          Las cifras cuentan una parte. <VideoPill src="/cases/laut.mp4" start={2} /> El resto se ve en el trabajo.
         </Pausa>
         <CasosPreview />
         <Testimonios />

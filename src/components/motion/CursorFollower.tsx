@@ -35,15 +35,47 @@ export function CursorFollower() {
   useEffect(() => {
     if (!enabled) return;
 
+    // Última posición conocida del puntero; null si salió de la ventana.
+    let last: { x: number; y: number } | null = null;
+    let frame = 0;
+
+    const labelAt = (px: number, py: number) => {
+      const target = document.elementFromPoint(px, py)?.closest<HTMLElement>("[data-cursor]");
+      setLabel(target?.dataset.cursor ?? null);
+    };
+
     const handleMove = (event: PointerEvent) => {
+      last = { x: event.clientX, y: event.clientY };
       x.set(event.clientX);
       y.set(event.clientY);
       const target = (event.target as Element | null)?.closest<HTMLElement>("[data-cursor]");
       setLabel(target?.dataset.cursor ?? null);
     };
 
+    // Al hacer scroll el contenido se mueve bajo un puntero quieto y no hay
+    // pointermove: se vuelve a mirar qué hay bajo la última posición.
+    const handleScroll = () => {
+      if (!last || frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        if (last) labelAt(last.x, last.y);
+      });
+    };
+
+    const handleLeave = () => {
+      last = null;
+      setLabel(null);
+    };
+
     window.addEventListener("pointermove", handleMove, { passive: true });
-    return () => window.removeEventListener("pointermove", handleMove);
+    window.addEventListener("scroll", handleScroll, { passive: true, capture: true });
+    document.documentElement.addEventListener("pointerleave", handleLeave);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("pointermove", handleMove);
+      window.removeEventListener("scroll", handleScroll, { capture: true });
+      document.documentElement.removeEventListener("pointerleave", handleLeave);
+    };
   }, [enabled, x, y]);
 
   if (!enabled) return null;
