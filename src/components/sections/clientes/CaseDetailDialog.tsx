@@ -151,7 +151,7 @@ export function CaseDetailDialog({
       {...({ closedby: "any" } as Record<string, string>)}
     >
       {activeCase && (
-        <div className="w-[min(94vw,1000px)] max-h-[88svh] overflow-y-auto rounded-3xl lg:rounded-[2.25rem] bg-[var(--bg-primary)] text-[var(--text-primary)] border border-[var(--border)] shadow-2xl p-6 sm:p-8 lg:p-12 relative">
+        <div className="w-[min(94vw,1000px)] max-h-[88svh] overflow-y-auto overscroll-contain no-scrollbar rounded-3xl lg:rounded-[2.25rem] bg-[var(--bg-primary)] text-[var(--text-primary)] border border-[var(--border)] shadow-2xl p-6 sm:p-8 lg:p-12 relative">
           {/* Encabezado del modal con botón de cierre accesible */}
           <div className="flex items-start justify-between gap-4 pb-6 mb-7 border-b border-[var(--border)]">
             <div className="flex flex-wrap items-center gap-4">
