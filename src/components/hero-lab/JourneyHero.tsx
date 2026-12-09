@@ -62,7 +62,7 @@ export function JourneyHero() {
       <div className="lab-trip-stage relative h-[calc(100svh-5.5rem)] min-h-[34rem] overflow-hidden">
         <div className="lab-trip-world absolute inset-0">
           {/* Destino: una ventana de dos hojas, del tamaño exacto del escenario */}
-          <div aria-hidden="true" className="lab-trip-window absolute inset-0 grid grid-cols-2 gap-1 bg-[#1A1A1A]">
+          <div aria-hidden="true" className="lab-trip-window absolute inset-0 grid grid-cols-2 gap-1 bg-[#1E1E1E]">
             {reduce ? (
               <Image src="/nosotros.jpg" alt="" fill sizes="30vw" className="object-cover" />
             ) : (

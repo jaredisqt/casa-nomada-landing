@@ -54,16 +54,16 @@ export const SERVICES_DISCIPLINES: ServiceDiscipline[] = [
     secondaryMedia: "/nosotros.jpg",
     secondaryCaption: "Sesiones de inmersión comercial y mapa de posicionamiento.",
     palette: {
-      cardBg: "#2E4336",
-      softBg: "#EBF1ED",
-      accent: "#3D5A47",
-      badgeBg: "#DCE8E0",
-      badgeText: "#1F3326",
+      cardBg: "#02524F",
+      softBg: "#FFFFFF",
+      accent: "#02524F",
+      badgeBg: "#E5E2DC",
+      badgeText: "#02524F",
     },
     description:
       "Analizamos tu mercado, competencia y audiencia para definir un rumbo accionable. No damos pasos a ciegas; estructuramos la narrativa comercial y digital que posiciona tu marca en el segmento premium.",
     highlightQuote:
-      "Cada decisión creativa parte de un diagnóstico real de negocio, posicionamiento y comportamiento de audiencia.",
+      "Cada decisión creativa parte de un diagnóstico de negocio, posicionamiento y comportamiento de audiencia.",
     process: [
       {
         step: "01",
@@ -109,11 +109,11 @@ export const SERVICES_DISCIPLINES: ServiceDiscipline[] = [
     secondaryMedia: "/work-media/work-6.jpg",
     secondaryCaption: "Universos táctiles, dirección tipográfica y aplicaciones físicas.",
     palette: {
-      cardBg: "#7D3F2A",
-      softBg: "#F7ECE7",
-      accent: "#8E462E",
-      badgeBg: "#F0DBD2",
-      badgeText: "#572616",
+      cardBg: "#1E1E1E",
+      softBg: "#CECECE",
+      accent: "#1E1E1E",
+      badgeBg: "#E5E2DC",
+      badgeText: "#1E1E1E",
     },
     description:
       "Dotamos a tu negocio de una identidad visual y verbal inconfundible. Diseñamos logotipos, sistemas tipográficos, paletas cromáticas y universos gráficos pensados tanto para el mundo físico como para entornos digitales.",
@@ -164,11 +164,11 @@ export const SERVICES_DISCIPLINES: ServiceDiscipline[] = [
     secondaryMedia: "/cases/715.jpg",
     secondaryCaption: "Iluminación dedicada, estilismo gastronómico y edición rítmica.",
     palette: {
-      cardBg: "#4B3626",
-      softBg: "#F5EEE5",
-      accent: "#7A5230",
-      badgeBg: "#EADCCB",
-      badgeText: "#422B18",
+      cardBg: "#013D3B",
+      softBg: "#FFFFFF",
+      accent: "#02524F",
+      badgeBg: "#E5E2DC",
+      badgeText: "#013D3B",
     },
     description:
       "Producimos fotografía editorial y piezas audiovisuales con estética cinematográfica. Cuidamos la iluminación, el estilismo y el ritmo de edición para transformar la percepción de valor de tu producto o espacio.",
@@ -200,7 +200,7 @@ export const SERVICES_DISCIPLINES: ServiceDiscipline[] = [
     ],
     outcomes: [
       { value: "+5.3M", label: "Alcance acumulado" },
-      { value: "+21K", label: "Interacciones reales" },
+      { value: "+21K", label: "Interacciones" },
     ],
     detailsSummary: "Ver formatos de rodaje, entregas y licencias de uso",
     detailsNotes:
@@ -219,11 +219,11 @@ export const SERVICES_DISCIPLINES: ServiceDiscipline[] = [
     secondaryMedia: "/work-media/work-2.jpg",
     secondaryCaption: "Ángulos creativos diseñados para conversión en Meta y Google.",
     palette: {
-      cardBg: "#43502A",
-      softBg: "#EEF2E6",
-      accent: "#526332",
-      badgeBg: "#DFE7CE",
-      badgeText: "#2D3819",
+      cardBg: "#000000",
+      softBg: "#CECECE",
+      accent: "#02524F",
+      badgeBg: "#E5E2DC",
+      badgeText: "#000000",
     },
     description:
       "Combinamos creatividad persuasiva con compra de medios precisa en Meta Ads y Google Ads. Diseñamos embudos completos — desde el descubrimiento hasta la reserva o compra — optimizando presupuesto cada semana.",
@@ -274,11 +274,11 @@ export const SERVICES_DISCIPLINES: ServiceDiscipline[] = [
     secondaryMedia: "/work-media/services.png",
     secondaryCaption: "Sistemas interactivos con Next.js, rendimiento fluido y SEO técnico.",
     palette: {
-      cardBg: "#2A3D4B",
-      softBg: "#E8EFF4",
-      accent: "#334E61",
-      badgeBg: "#D5E3EC",
-      badgeText: "#1B2D3A",
+      cardBg: "#03635F",
+      softBg: "#FFFFFF",
+      accent: "#02524F",
+      badgeBg: "#E5E2DC",
+      badgeText: "#02524F",
     },
     description:
       "Diseñamos y programamos sitios web editoriales que se sienten vivos. Cuidamos la velocidad de carga, el SEO técnico, la accesibilidad y las micro-interacciones utilizando arquitecturas modernas con Next.js, React y TypeScript.",

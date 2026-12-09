@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { VelocityMarquee } from "@/components/motion/VelocityMarquee";
 import { COLLABORATORS } from "@/components/sections/home/CollaboratorsSlider";
+import { BrandMark } from "@/components/ui/BrandMark";
 
 const SERVICE_WORDS = [
   "Estrategia digital",
@@ -20,13 +21,14 @@ export default function MarqueeBand() {
       aria-labelledby="marcas-title"
       className="relative w-full overflow-clip py-16 lg:py-24 border-y border-[var(--border)]"
     >
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl mb-10">
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl mb-10 flex items-center justify-between gap-4">
         <h2
           id="marcas-title"
           className="text-xs uppercase tracking-[0.25em] text-[var(--text-muted)] font-medium"
         >
           Marcas que confían en nosotros
         </h2>
+        <BrandMark variant="isotipo-compact" decorative className="h-4 w-auto opacity-65" />
       </div>
 
       {/* Logos: lentos, hacia la izquierda */}
@@ -55,12 +57,16 @@ export default function MarqueeBand() {
           {SERVICE_WORDS.map((word, i) => (
             <span
               key={word}
-              className={`font-bricolage font-extrabold tracking-tighter leading-none text-[14vw] md:text-[9vw] px-[0.35em] whitespace-nowrap ${
+              className={`inline-flex items-center font-bricolage font-extrabold tracking-tighter leading-none text-[14vw] md:text-[9vw] px-[0.35em] whitespace-nowrap ${
                 i % 2 === 0 ? "text-[var(--text-primary)]" : "marquee-outline"
               }`}
             >
               {word}
-              <span className="text-[var(--accent)] pl-[0.35em]">✦</span>
+              <BrandMark
+                variant="isotipo-star"
+                decorative
+                className="inline-block w-[0.42em] h-[0.42em] ml-[0.45em] opacity-85"
+              />
             </span>
           ))}
         </VelocityMarquee>

@@ -13,18 +13,20 @@ interface Options {
 }
 
 /** Fracción del camino al objetivo que recorre cada letra por frame (suavizado). */
-const EASE = 0.5;
+const EASE = 0.22;
 /**
- * Niveles de intensidad. Cada combinación wght/wdth distinta crea una instancia
- * nueva de la fuente variable (y vuelve a dar forma a los glifos); con valores
- * continuos casi nunca se reutilizan. Con 16 niveles hay pocas instancias, todas
- * en caché tras el primer uso, y el salto entre niveles no se percibe.
+ * Niveles de intensidad para fuentes variables. Cada combinación wght/wdth
+ * distinta crea una instancia nueva de la fuente variable; con 24 niveles el
+ * movimiento se percibe fluido y todas las instancias quedan en caché tras el
+ * primer barrido.
  */
-const STEPS = 16;
+const STEPS = 24;
 
 /**
  * Tipografía variable reactiva: las letras cercanas al cursor se mueven hacia el
- * peso opuesto (800 → 300 y 300 → 800) y se estrechan en el eje `wdth`.
+ * peso opuesto (800 → 300 y 300 → 800) y se estrechan en el eje `wdth`. Las
+ * letras de fuentes estáticas (`data-hero-char="static"`) hacen el mismo gesto
+ * con un trazo más grueso.
  * Cada letra declara su peso base en `data-base-w`. Solo con puntero fino y sin
  * reduced motion.
  *
@@ -48,6 +50,7 @@ export function useVariableProximity(
     if (chars.length === 0) return;
     const n = chars.length;
     const bases = chars.map((el) => Number(el.dataset.baseW ?? 800));
+    const isStatic = chars.map((el) => el.dataset.heroChar === "static");
     const cx = new Float64Array(n);
     const cy = new Float64Array(n);
     const k = new Float64Array(n); // intensidad actual 0..1 por letra
@@ -76,9 +79,29 @@ export function useVariableProximity(
         const t = Math.max(0, 1 - d / radius);
         const target = t * t * (3 - 2 * t); // smoothstep
         let cur = k[i] + (target - k[i]) * EASE;
-        if (Math.abs(target - cur) < 0.004) cur = target;
+        if (Math.abs(target - cur) < 0.003) cur = target;
         else moving = true;
         k[i] = cur;
+
+        if (isStatic[i]) {
+          // Fuentes estáticas (Awesome Serif) no tienen eje de peso: se imita el
+          // mismo gesto que Bricolage (más peso y más estrecha cerca del cursor)
+          // engrosando el trazo con text-stroke y estrechando con scale. Ambos
+          // son solo de pintura/GPU: no reacomodan el texto ni chocan con el
+          // `transform` de la entrada de Framer Motion.
+          const q = Math.round(cur * STEPS);
+          if (q === written[i]) continue;
+          written[i] = q;
+          if (q === 0) {
+            chars[i].style.removeProperty("-webkit-text-stroke");
+            chars[i].style.removeProperty("scale");
+            continue;
+          }
+          const s = q / STEPS;
+          chars[i].style.setProperty("-webkit-text-stroke", `${(0.05 * s).toFixed(4)}em currentColor`);
+          chars[i].style.scale = `${(1 - 0.08 * s).toFixed(4)} 1`;
+          continue;
+        }
 
         const q = Math.round(cur * STEPS);
         if (q === written[i]) continue;
@@ -87,7 +110,7 @@ export function useVariableProximity(
         const base = bases[i];
         const w = base + ((base >= 600 ? 300 : 800) - base) * s;
         chars[i].style.fontVariationSettings =
-          `"wght" ${Math.round(w)}, "wdth" ${(100 - 18 * s).toFixed(2)}`;
+          `"wght" ${Math.round(w)}, "wdth" ${(100 - 8 * s).toFixed(2)}`;
       }
       if (moving) frame = requestAnimationFrame(tick);
     };
@@ -119,14 +142,34 @@ export function useVariableProximity(
     window.addEventListener("scroll", invalidate, { passive: true });
     window.addEventListener("resize", invalidate);
 
+    // Re-medir cuando terminen las fuentes y la entrada de Framer Motion (~1.6s),
+    // por si el usuario movió el cursor antes de que el titular se asentara.
+    let active = true;
+    const settleId = window.setTimeout(() => {
+      if (!active) return;
+      measured = false;
+      if (px > -1e4) schedule();
+    }, 1700);
+    document.fonts?.ready.then(() => {
+      if (!active) return;
+      measured = false;
+      if (px > -1e4) schedule();
+    });
+
     return () => {
+      active = false;
+      window.clearTimeout(settleId);
       cancelAnimationFrame(frame);
       root.removeEventListener("pointerenter", handleEnter);
       root.removeEventListener("pointermove", handleMove);
       root.removeEventListener("pointerleave", handleLeave);
       window.removeEventListener("scroll", invalidate);
       window.removeEventListener("resize", invalidate);
-      chars.forEach((el) => el.style.removeProperty("font-variation-settings"));
+      chars.forEach((el) => {
+        el.style.removeProperty("font-variation-settings");
+        el.style.removeProperty("-webkit-text-stroke");
+        el.style.removeProperty("scale");
+      });
     };
   }, [ref, radius, selector]);
 }

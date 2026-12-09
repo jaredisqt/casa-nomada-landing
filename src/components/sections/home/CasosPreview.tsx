@@ -2,7 +2,6 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { m, useMotionValue, useScroll, useTransform } from "framer-motion";
 import { ViewTransition, useCallback, useEffect, useRef, useState } from "react";
 import LazyVideo from "@/components/ui/LazyVideo";
@@ -58,15 +57,6 @@ const CASE_STUDIES: CaseStudy[] = [
     logoAlt: "Logo de 7:Quince",
   },
 ];
-
-const fadeUp = {
-  hidden: { opacity: 0, y: 24 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.7, ease: [0.16, 1, 0.3, 1] as const },
-  },
-};
 
 export default function CasosPreview() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -127,20 +117,13 @@ export default function CasosPreview() {
         }
       >
         <div ref={containerRef} className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl">
-          <m.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: "-100px" }}
-            variants={fadeUp}
-            className="flex flex-col md:flex-row md:items-end justify-between gap-6"
-          >
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
             <div>
-              <span className="inline-flex items-center gap-2 text-xs font-medium uppercase tracking-[0.25em] text-[var(--text-muted)] mb-4 lg:short:mb-2">
-                <span className="w-6 h-px bg-[var(--accent)]" />
-                Portafolio
-              </span>
               <h2 className="font-bricolage font-extrabold text-3xl lg:text-6xl lg:short:text-4xl text-[var(--text-primary)] tracking-tight">
-                Casos de Éxito
+                Casos de{" "}
+                <span className="font-awesome-serif italic font-normal text-[var(--accent)]">
+                  Éxito
+                </span>
               </h2>
               <p className="text-[var(--text-secondary)] mt-3 max-w-md text-base lg:text-lg lg:short:mt-1.5 lg:short:text-base">
                 Marcas que confiaron en nuestra visión para escalar al siguiente nivel.
@@ -149,12 +132,11 @@ export default function CasosPreview() {
             <Link
               href="/clientes"
               prefetch={false}
-              className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--accent)] hover:gap-3 transition-[gap] duration-300 group"
+              className="text-sm font-semibold text-[var(--accent)] underline decoration-[var(--accent)]/30 underline-offset-4 hover:decoration-[var(--accent)] transition-[text-decoration-color] duration-300"
             >
               Ver todos los proyectos
-              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
             </Link>
-          </m.div>
+          </div>
         </div>
 
         <div
@@ -209,18 +191,13 @@ export default function CasosPreview() {
                     </div>
                   </ViewTransition>
 
-                  <div className="flex items-start justify-between gap-4 px-1">
-                    <div>
-                      <p className="text-[11px] sm:text-xs font-medium uppercase tracking-[0.2em] text-[var(--text-muted)] mb-2">
-                        {study.category}
-                      </p>
-                      <h3 className="font-bricolage font-extrabold text-2xl lg:text-3xl tracking-tight text-[var(--text-primary)]">
-                        {study.title}
-                      </h3>
-                    </div>
-                    <span className="mt-1 flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full border border-[var(--border)] text-[var(--text-primary)] transition-colors duration-300 group-hover:border-[var(--text-primary)] group-hover:bg-[var(--text-primary)] group-hover:text-[var(--bg-primary)]">
-                      <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
-                    </span>
+                  <div className="px-1">
+                    <h3 className="font-bricolage font-extrabold text-2xl lg:text-3xl tracking-tight text-[var(--text-primary)] underline decoration-transparent underline-offset-[6px] decoration-2 transition-[text-decoration-color] duration-300 group-hover:decoration-[var(--text-primary)]">
+                      {study.title}
+                    </h3>
+                    <p className="mt-1.5 text-sm sm:text-base text-[var(--text-secondary)]">
+                      {study.category}
+                    </p>
                   </div>
                 </Link>
               </div>
@@ -231,15 +208,12 @@ export default function CasosPreview() {
               <Link
                 href="/contacto"
                 data-cursor="Hablemos"
-                className="flex aspect-[3/4] lg:aspect-auto lg:h-[44vh] lg:min-h-[260px] lg:max-h-[420px] flex-col justify-between rounded-2xl lg:rounded-3xl border border-dashed border-[var(--border)] p-8 text-[var(--text-primary)] hover:bg-[var(--bg-secondary)] transition-colors"
+                className="flex aspect-[3/4] lg:aspect-auto lg:h-[44vh] lg:min-h-[260px] lg:max-h-[420px] flex-col justify-end rounded-2xl lg:rounded-3xl border border-dashed border-[var(--border)] p-8 text-[var(--text-primary)] hover:bg-[var(--bg-secondary)] transition-colors"
               >
-                <span className="text-xs uppercase tracking-[0.25em] text-[var(--text-muted)]">
-                  Siguiente caso
-                </span>
                 <span className="font-bricolage font-extrabold text-3xl lg:text-4xl leading-tight tracking-tight">
-                  ¿Tu marca es la siguiente?
+                  ¿Tu marca es la{" "}
+                  <span className="font-awesome-serif italic font-normal">siguiente?</span>
                 </span>
-                <ArrowRight className="w-6 h-6" aria-hidden="true" />
               </Link>
             </div>
           </m.div>

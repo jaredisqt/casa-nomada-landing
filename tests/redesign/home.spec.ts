@@ -1,5 +1,31 @@
 import { test, expect, type Page } from "@playwright/test";
 
+test("branding: con reduced motion el color sigue cambiando y el texto contrasta con el fondo", async ({ page }) => {
+  // Cambio de color = no vestibular: se mantiene con reduced motion (solo más corto).
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const surface = () =>
+    page.evaluate(() => getComputedStyle(document.querySelector(".theme-surface")!).backgroundColor);
+
+  await scrollToCenter(page, "#casos");
+  await expect.poll(surface).toBe("rgb(2, 82, 79)");
+  await expect(page.locator("#casos h2")).toHaveCSS("color", "rgb(255, 255, 255)");
+
+  await scrollToCenter(page, "#contacto-home");
+  await expect.poll(surface).toBe("rgb(229, 226, 220)");
+  await expect(page.locator("#contacto-home h2").first()).toHaveCSS("color", "rgb(30, 30, 30)");
+});
+
+test("branding: sin JS (antes de hidratar) cada sección pinta su propio tema", async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto("/");
+  await expect(page.locator("#impacto")).toHaveCSS("background-color", "rgb(30, 30, 30)");
+  await expect(page.locator("#casos")).toHaveCSS("background-color", "rgb(2, 82, 79)");
+  await expect(page.locator("#contacto-home")).toHaveCSS("background-color", "rgb(229, 226, 220)");
+  await context.close();
+});
+
 async function scrollToCenter(page: Page, selector: string) {
   // Esperar a la hidratación: el Navbar hace window.scrollTo(0, 0) al montarse,
   // en el mismo commit en que ScrollThemeController escribe data-scroll-theme.
@@ -79,10 +105,21 @@ test.describe("home: tema por scroll", () => {
     await expect(html).toHaveAttribute("data-scroll-theme", "ink");
     await expect
       .poll(() => page.evaluate(() => getComputedStyle(document.body).backgroundColor))
-      .toBe("rgb(26, 26, 26)");
+      .toBe("rgb(30, 30, 30)");
+    // Toda la página cambia, no solo la sección: la superficie de la home
+    // transiciona y la sección clara vecina hereda el tema (sin fondo propio).
+    await expect
+      .poll(() => page.evaluate(() => getComputedStyle(document.querySelector(".theme-surface")!).backgroundColor))
+      .toBe("rgb(30, 30, 30)");
+    const neighbour = page.locator("#servicios-home");
+    await expect(neighbour).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+    await expect(neighbour).toHaveCSS("color", "rgb(229, 226, 220)");
 
     await scrollToCenter(page, "#casos");
     await expect(html).toHaveAttribute("data-scroll-theme", "forest");
+    await expect
+      .poll(() => page.evaluate(() => getComputedStyle(document.querySelector(".theme-surface")!).backgroundColor))
+      .toBe("rgb(2, 82, 79)");
   });
 
   test("al salir de la home se limpia el tema", async ({ page }) => {
@@ -102,7 +139,7 @@ test.describe("home: tema por scroll", () => {
         .trim(),
     );
     // propiedad registrada como <color>: se computa en rgb()
-    expect(color).toBe("rgb(26, 26, 26)");
+    expect(color).toBe("rgb(30, 30, 30)");
   });
 });
 
@@ -403,7 +440,7 @@ test.describe("home: impacto", () => {
       .poll(() =>
         page.locator("#impacto h2").evaluate((el) => getComputedStyle(el).color),
       )
-      .toBe("rgb(250, 248, 245)");
+      .toBe("rgb(229, 226, 220)");
   });
 });
 

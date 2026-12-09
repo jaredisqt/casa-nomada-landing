@@ -2,6 +2,7 @@ import dynamic from "next/dynamic";
 import Hero from "@/components/sections/Hero";
 import Conocenos from "@/components/sections/home/Conocenos";
 import MarqueeBand from "@/components/sections/home/MarqueeBand";
+import { Pausa } from "@/components/ui/Pausa";
 import { Footer } from "@/components/layout/Footer";
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
 import { ScrollProgress } from "@/components/motion/ScrollProgress";
@@ -28,6 +29,9 @@ export default function HomePage() {
         <MarqueeBand />
         <QueHacemos />
         <Impacto />
+        <Pausa theme="ink">
+          Las cifras cuentan una parte. El resto se ve en el trabajo.
+        </Pausa>
         <CasosPreview />
         <Testimonios />
         <ContactoMini />

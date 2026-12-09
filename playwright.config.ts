@@ -1,5 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 
+const externalServer = process.env.PLAYWRIGHT_BASE_URL;
+const baseURL = externalServer ?? "http://127.0.0.1:3000";
+
 export default defineConfig({
   testDir: "./tests",
   timeout: 45_000,
@@ -9,12 +12,12 @@ export default defineConfig({
   workers: 3,
   reporter: "list",
   use: {
-    baseURL: "http://localhost:3000",
+    baseURL,
     trace: "on-first-retry",
   },
-  webServer: {
-    command: "npm run dev",
-    url: "http://localhost:3000",
+  webServer: externalServer ? undefined : {
+    command: "npm run dev -- --hostname 127.0.0.1 --port 3000",
+    url: baseURL,
     reuseExistingServer: true,
     timeout: 120_000,
   },

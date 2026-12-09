@@ -3,8 +3,9 @@
 import { useEffect, useRef, type RefObject } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, MapPin, X } from "lucide-react";
+import { MapPin, X } from "lucide-react";
 import type { FlagshipCase } from "@/data/cases";
+import { BrandMark } from "@/components/ui/BrandMark";
 import LazyVideo from "@/components/ui/LazyVideo";
 
 let supportsDisplayTransitionCache: boolean | undefined;
@@ -145,17 +146,15 @@ export function CaseDetailDialog({
           <div className="flex items-start justify-between gap-4 pb-6 mb-7 border-b border-[var(--border)]">
             <div className="flex flex-wrap items-center gap-4">
               <div className="relative h-10 w-24 bg-white rounded-xl border border-[var(--border)] px-3 py-1.5 flex items-center justify-center">
-                <Image
-                  src={activeCase.logo}
-                  alt={`Logo de ${activeCase.name}`}
-                  width={80}
-                  height={28}
-                  className="h-5 w-auto object-contain brightness-0"
-                />
+                {activeCase.logo ? (
+                  <Image src={activeCase.logo} alt={`Logo de ${activeCase.name}`} width={80} height={28} className="h-5 w-auto object-contain brightness-0" />
+                ) : (
+                  <BrandMark variant="isotipo-compact" decorative className="h-5 w-auto" />
+                )}
               </div>
               <div>
                 <p className="text-[11px] font-mono uppercase tracking-[0.2em] text-[var(--text-muted)]">
-                  Caso /{activeCase.index} · {activeCase.year}
+                  {activeCase.year}
                 </p>
                 <h1
                   id="case-dialog-title"
@@ -278,7 +277,6 @@ export function CaseDetailDialog({
                 className="inline-flex items-center gap-2 bg-[var(--accent)] text-white px-6 py-3 rounded-full text-xs sm:text-sm font-semibold hover:brightness-110 transition-all"
               >
                 <span>Crear un proyecto similar</span>
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </Link>
             </div>
           </div>

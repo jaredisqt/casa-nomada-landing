@@ -31,12 +31,18 @@ test.describe("vistas secundarias: tipografía, layout real y cero overflow hori
   test("404 personalizada muestra mensaje editorial y regreso al inicio", async ({ page }) => {
     await page.goto("/ruta-que-no-existe");
     await expect(page.getByRole("heading", { level: 1 })).toContainText("rumbo");
-    await expect(page.getByRole("link", { name: /Volver al inicio/ })).toBeVisible();
+    const cta = page.getByRole("link", { name: "Volver al inicio", exact: true });
+    await expect(cta).toBeVisible();
+    await expect(cta).toHaveAttribute("href", "/");
+    const icons = await page.locator('link[rel="icon"]').evaluateAll((links) =>
+      links.map((link) => decodeURIComponent(link.getAttribute("href") ?? "")),
+    );
+    expect(icons).toEqual(["/cn-isotipos/CN_V2Isotipo 6.png"]);
   });
 });
 
-test.describe("/servicios: abanico visual colorido, capítulos y acordeón", () => {
-  test("muestra las 5 disciplinas coloridas, acordeón <details> y enlace contextual", async ({
+test.describe("/servicios: capítulos de las disciplinas", () => {
+  test("muestra las 5 disciplinas con su pieza visual y enlace contextual", async ({
     page,
   }) => {
     await page.goto("/servicios");
@@ -52,26 +58,21 @@ test.describe("/servicios: abanico visual colorido, capítulos y acordeón", () 
       .boundingBox();
     expect(firstMediaBox?.height ?? 0).toBeGreaterThanOrEqual(200);
 
-    const firstDetails = page.locator("article#estrategia details").first();
-    await expect(firstDetails).not.toHaveAttribute("open", "");
-    await firstDetails.locator("summary").click();
-    await expect(firstDetails).toHaveAttribute("open", "");
-
     const quoteLink = page.locator('article#branding a[href="/contacto?servicio=branding"]');
     await expect(quoteLink).toBeVisible();
   });
 });
 
 test.describe("/clientes: galerías multi-imagen, filtros y modal <dialog>", () => {
-  test("anclas #laut, #madan, #unilabor y #7quince existen con múltiples imágenes por caso", async ({
+  test("anclas #laut, #madan, #unilabor y #7quince existen como paneles clickeables", async ({
     page,
   }) => {
     await page.goto("/clientes#7quince");
     for (const id of ["laut", "madan", "unilabor", "7quince"]) {
       const article = page.locator(`article[id="${id}"]`);
       await expect(article).toHaveCount(1);
-      // Cada caso muestra al menos 2 imágenes/videos complementarios además del frame principal
-      await expect(article.locator('button[data-cursor="Ampliar"]')).toHaveCount(2);
+      // Todo el panel es un solo botón que abre la ficha del caso
+      await expect(article.getByRole("button", { name: /^Ver el caso / })).toHaveCount(1);
     }
   });
 
@@ -98,13 +99,22 @@ test.describe("/clientes: galerías multi-imagen, filtros y modal <dialog>", () 
 
     await page
       .locator("article#laut")
-      .getByRole("button", { name: /Ver reto, solución/ })
+      .getByRole("button", { name: "Ver el caso" })
       .click();
     await expect(dialog).toHaveAttribute("open", "");
     await expect(dialog.getByRole("heading", { level: 1 })).toContainText("Laut");
 
     await page.keyboard.press("Escape");
     await expect(dialog).not.toHaveAttribute("open", "");
+  });
+
+  test("el monograma de respaldo no se anuncia como logo del cliente", async ({ page }) => {
+    await page.goto("/clientes");
+    await page.locator("#archivo").getByRole("button", { name: /Dirección Gastronómica/ }).click();
+    const dialog = page.getByRole("dialog", { name: "Dirección Gastronómica" });
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole("img", { name: "Logo de Dirección Gastronómica" })).toHaveCount(0);
+    await expect(dialog.locator('img[src*="CN_VIsotipo"][alt=""][aria-hidden="true"]')).toBeVisible();
   });
 });
 

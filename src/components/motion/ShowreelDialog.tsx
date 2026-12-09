@@ -84,7 +84,7 @@ export function ShowreelDialog({ ref, src, poster }: ShowreelDialogProps) {
           type="submit"
           autoFocus
           aria-label="Cerrar showreel"
-          className="grid place-items-center w-11 h-11 rounded-full bg-white text-[#1A1A1A] shadow-lg hover:scale-105 active:scale-95 transition-transform duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          className="grid place-items-center w-11 h-11 rounded-full bg-white text-[#1E1E1E] shadow-lg hover:scale-105 active:scale-95 transition-transform duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
         >
           <X className="w-5 h-5" aria-hidden="true" />
         </button>

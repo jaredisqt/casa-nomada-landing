@@ -83,7 +83,7 @@ export function HeroLabView() {
               window.dispatchEvent(new Event(VARIANT_EVENT));
             }}
             className={`rounded-full px-3.5 py-2 text-xs font-medium transition-colors ${
-              k === key ? "bg-[#1A1A1A] text-white" : "text-[#1A1A1A] hover:bg-black/5"
+              k === key ? "bg-[#1E1E1E] text-white" : "text-[#1E1E1E] hover:bg-black/5"
             }`}
           >
             <span className="font-mono uppercase opacity-60">{k}</span> {VARIANTS[k].name}

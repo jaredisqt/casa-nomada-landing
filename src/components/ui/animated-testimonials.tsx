@@ -2,9 +2,9 @@
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Separator } from "@/components/ui/separator"
-import { Quote, Star } from "lucide-react"
-import { m, useAnimation, useInView, Variants } from "framer-motion"
-import { useEffect, useRef, useState } from "react"
+import { Quote } from "lucide-react"
+import { m } from "framer-motion"
+import { useEffect, useState } from "react"
 
 export interface Testimonial {
   id: number | string
@@ -12,70 +12,25 @@ export interface Testimonial {
   role: string
   company: string
   content: string
-  rating: number
   avatar: string
 }
 
 export interface AnimatedTestimonialsProps {
   title?: string
   subtitle?: string
-  badgeText?: string
   testimonials?: Testimonial[]
   autoRotateInterval?: number
-  trustedCompanies?: string[]
-  trustedCompaniesTitle?: string
   className?: string
-}
-
-// Animation variants
-const containerVariants: Variants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.1,
-      delayChildren: 0.2,
-    },
-  },
-}
-
-const itemVariants: Variants = {
-  hidden: { opacity: 0, y: 20 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.5,
-      ease: "easeOut",
-    },
-  },
 }
 
 export function AnimatedTestimonials({
   title = "Loved by the community",
   subtitle = "Don't just take our word for it. See what developers and companies have to say about our starter template.",
-  badgeText,
   testimonials = [],
   autoRotateInterval = 6000,
-  trustedCompanies = [],
-  trustedCompaniesTitle = "Trusted by developers from companies worldwide",
   className,
 }: AnimatedTestimonialsProps) {
   const [activeIndex, setActiveIndex] = useState(0)
-
-  // Refs for scroll animations
-  const sectionRef = useRef(null)
-  const isInView = useInView(sectionRef, { once: true, amount: 0.2 })
-  const controls = useAnimation()
-
-  // Moved variants outside component
-
-  // Trigger animations when section comes into view
-  useEffect(() => {
-    if (isInView) {
-      controls.start("visible")
-    }
-  }, [isInView, controls])
 
   // Auto rotate testimonials
   useEffect(() => {
@@ -93,24 +48,12 @@ export function AnimatedTestimonials({
   }
 
   return (
-    <section ref={sectionRef} id="testimonials" className={`py-28 lg:py-32 overflow-hidden bg-transparent ${className || ""}`}>
+    <section id="testimonials" className={`py-28 lg:py-32 overflow-hidden bg-transparent ${className || ""}`}>
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl">
-        <m.div
-          initial="hidden"
-          animate={controls}
-          variants={containerVariants}
-          className="grid grid-cols-1 gap-16 w-full lg:grid-cols-2 lg:gap-24"
-        >
+        <div className="grid grid-cols-1 gap-16 w-full lg:grid-cols-2 lg:gap-24">
           {/* Left side: Heading and navigation */}
-          <m.div variants={itemVariants} className="flex flex-col justify-center">
+          <div className="flex flex-col justify-center">
             <div className="space-y-6">
-              {badgeText && (
-                <div className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-primary/10 text-primary">
-                  <Star className="mr-1 h-3.5 w-3.5 fill-primary" />
-                  <span>{badgeText}</span>
-                </div>
-              )}
-
               <h2 className="font-bricolage text-3xl font-extrabold tracking-tight sm:text-4xl md:text-5xl text-[var(--text-primary)]">{title}</h2>
 
               <p className="max-w-[600px] text-[var(--text-secondary)] text-lg leading-relaxed">{subtitle}</p>
@@ -128,10 +71,10 @@ export function AnimatedTestimonials({
                 ))}
               </div>
             </div>
-          </m.div>
+          </div>
 
-          {/* Right side: Testimonial cards */}
-          <m.div variants={itemVariants} className="relative h-full lg:mr-10 min-h-[420px] sm:min-h-[380px] md:min-h-[400px]">
+          {/* Right side: testimonios */}
+          <div className="relative h-full lg:mr-10 min-h-[420px] sm:min-h-[380px] md:min-h-[400px]">
             {testimonials.map((testimonial, index) => (
               <m.div
                 key={testimonial.id}
@@ -145,18 +88,10 @@ export function AnimatedTestimonials({
                 transition={{ duration: 0.5, ease: "easeInOut" }}
                 style={{ zIndex: activeIndex === index ? 10 : 0 }}
               >
-                <div className="bg-white rounded-2xl p-6 md:p-8 lg:p-10 shadow-sm border border-[var(--border)] hover:shadow-md hover:border-[var(--accent)]/40 transition-colors duration-300 h-full flex flex-col group">
-                  <div className="mb-6 flex gap-2">
-                    {Array(testimonial.rating)
-                      .fill(0)
-                      .map((_, i) => (
-                        <Star key={i} className="h-5 w-5 fill-[var(--accent)] text-[var(--accent)] transition-colors" />
-                      ))}
-                  </div>
-
+                <div className="h-full flex flex-col border-t border-[var(--border)] pt-10 group">
                   <div className="relative mb-6 flex-1">
                     <Quote className="absolute -top-4 -left-4 h-12 w-12 text-[var(--border)] rotate-180 -z-10 transition-colors" />
-                    <p className="relative z-10 text-lg font-medium leading-relaxed text-[var(--text-secondary)] group-hover:text-[var(--text-primary)] transition-colors">&ldquo;{testimonial.content}&rdquo;</p>
+                    <blockquote className="relative z-10 font-awesome-serif text-xl font-normal leading-relaxed text-[var(--text-secondary)] group-hover:text-[var(--text-primary)] transition-colors">&ldquo;{testimonial.content}&rdquo;</blockquote>
                   </div>
 
                   <Separator className="my-4 bg-[var(--border)]" />
@@ -177,25 +112,9 @@ export function AnimatedTestimonials({
               </m.div>
             ))}
 
-            {/* Decorative elements */}
-            <div className="absolute -bottom-6 -left-6 h-24 w-24 rounded-xl bg-[var(--accent)]/5"></div>
-            <div className="absolute -top-6 -right-6 h-24 w-24 rounded-xl bg-[var(--text-primary)]/5"></div>
-          </m.div>
-        </m.div>
+          </div>
+        </div>
 
-        {/* Logo cloud */}
-        {trustedCompanies && trustedCompanies.length > 0 && (
-          <m.div variants={itemVariants} initial="hidden" animate={controls} className="mt-24 text-center">
-            <h3 className="text-sm font-medium text-muted-foreground mb-8">{trustedCompaniesTitle}</h3>
-            <div className="flex flex-wrap justify-center gap-x-12 gap-y-8">
-              {trustedCompanies.map((company) => (
-                <div key={company} className="text-2xl font-semibold text-muted-foreground/50">
-                  {company}
-                </div>
-              ))}
-            </div>
-          </m.div>
-        )}
       </div>
     </section>
   )

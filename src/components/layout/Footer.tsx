@@ -1,6 +1,5 @@
 import Link from "next/link";
-import Image from "next/image";
-import { ArrowUpRight } from "lucide-react";
+import { BrandMark } from "@/components/ui/BrandMark";
 
 const InstagramIcon = (props: React.SVGProps<SVGSVGElement>) => (
   <svg
@@ -69,30 +68,36 @@ export function Footer() {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="w-full border-t border-[var(--border)] mt-0">
-      {/* Monumental Brand Name */}
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl pt-16 lg:pt-24 pb-12">
-        <h2 className="font-bricolage font-extrabold text-6xl sm:text-7xl md:text-8xl lg:text-[9rem] xl:text-[11rem] tracking-tighter leading-none text-[var(--border)] select-none" aria-hidden="true">
-          Casa Nómada
-        </h2>
+    <footer className="w-full border-t border-[var(--border)] mt-0 bg-[var(--bg-primary)]">
+      {/* Monumental Official Brand Wordmark: CN_Logotipo 8 (1) */}
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl pt-12 lg:pt-16 pb-10 flex flex-col sm:flex-row sm:items-end justify-between gap-6">
+        <Link href="/" prefetch={false} aria-label="Casa Nómada — Volver al inicio" className="inline-block">
+          <BrandMark
+            variant="logotipo"
+            alt="Logotipo oficial Casa Nómada"
+            className="h-20 sm:h-28 md:h-36 lg:h-44 w-auto"
+          />
+        </Link>
+
+        <div className="flex items-center gap-3 pb-2">
+          <span className="font-awesome-serif italic text-lg sm:text-xl text-[var(--accent)]">
+            Célula creativa independiente
+          </span>
+          <BrandMark variant="isotipo-star" decorative className="w-5 h-5 opacity-80" />
+        </div>
       </div>
 
       {/* Content Grid */}
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl pb-16 lg:pb-20">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 lg:gap-8">
-          {/* Column 1: Brand */}
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl pb-12 lg:pb-16">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 lg:gap-8 pt-8 border-t border-[var(--border)]">
+          {/* Column 1: Brand summary + C.N. compact mark */}
           <div>
-            <Link href="/" prefetch={false} className="block relative w-10 h-10 mb-5">
-              <Image
-                src="/logo.png"
-                alt="Casa Nómada Logo"
-                fill
-                sizes="40px"
-                className="object-contain"
-              />
-            </Link>
+            <div className="mb-4 flex items-center gap-3">
+              <BrandMark variant="isotipo-compact" decorative className="h-6 w-auto" />
+            </div>
             <p className="text-sm leading-relaxed max-w-xs text-[var(--text-secondary)]">
-              Una célula creativa basada en Villahermosa y Monterrey, estructurando marcas de hospitalidad y comercio premium.
+              Una célula creativa basada en Villahermosa y Monterrey, estructurando marcas de
+              hospitalidad y comercio premium.
             </p>
           </div>
 
@@ -107,10 +112,9 @@ export function Footer() {
                   <Link
                     href={link.href}
                     prefetch={false}
-                    className="text-sm transition-colors inline-flex items-center gap-1 group text-[var(--text-secondary)] hover:text-[var(--accent)]"
+                    className="text-sm transition-colors text-[var(--text-secondary)] hover:text-[var(--accent)]"
                   >
                     {link.label}
-                    <ArrowUpRight className="w-3 h-3 opacity-0 -translate-y-0.5 group-hover:opacity-100 group-hover:translate-y-0 transition-all" />
                   </Link>
                 </li>
               ))}
@@ -131,12 +135,8 @@ export function Footer() {
                   info@casanomada.com.mx
                 </a>
               </li>
-              <li className="text-sm text-[var(--text-secondary)]">
-                Villahermosa, Tabasco
-              </li>
-              <li className="text-sm text-[var(--text-secondary)]">
-                Monterrey, Nuevo León
-              </li>
+              <li className="text-sm text-[var(--text-secondary)]">Villahermosa, Tabasco</li>
+              <li className="text-sm text-[var(--text-secondary)]">Monterrey, Nuevo León</li>
             </ul>
           </div>
 
@@ -155,7 +155,7 @@ export function Footer() {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={social.label}
-                    className="w-10 h-10 rounded-full border border-[var(--border)] flex items-center justify-center transition-all duration-300 text-[var(--text-secondary)] hover:bg-[var(--accent)] hover:text-white hover:border-[var(--accent)] hover:scale-105"
+                    className="w-10 h-10 rounded-full border border-[var(--border)] bg-white/60 flex items-center justify-center transition-all duration-300 text-[var(--text-primary)] hover:bg-[var(--accent)] hover:text-white hover:border-[var(--accent)] hover:scale-105"
                   >
                     <IconComponent className="w-4 h-4" />
                   </a>
@@ -165,14 +165,16 @@ export function Footer() {
           </div>
         </div>
 
-        {/* Bottom bar */}
-        <div className="mt-14 pt-8 border-t border-[var(--border)] flex flex-col sm:flex-row items-center justify-between gap-4">
+        {/* Bottom bar with C ——— N connector isotipo */}
+        <div className="mt-12 pt-7 border-t border-[var(--border)] flex flex-col sm:flex-row items-center justify-between gap-4">
           <p className="text-xs text-[var(--text-muted)]">
             © {currentYear} Casa Nómada. Todos los derechos reservados.
           </p>
-          <p className="text-xs text-[var(--text-muted)]">
-            Villahermosa — Monterrey
-          </p>
+          <div className="inline-flex items-center gap-2.5 text-xs text-[var(--text-primary)] font-medium">
+            <span>Villahermosa</span>
+            <BrandMark variant="isotipo-connector" decorative className="h-3.5 w-auto opacity-75" />
+            <span>Monterrey</span>
+          </div>
         </div>
       </div>
     </footer>

@@ -7,18 +7,15 @@
    Sin scroll-driven animations o con reduced motion todo queda estático. */
 
 /* Video dentro de las letras: los clips se mezclan con `lighten` sobre texto
-   negro y fondo claro (ver VideoWord). `brightness(0.9)` mantiene cada píxel
-   por debajo del tono del fondo (#FAF8F5), así nada se filtra fuera de las
-   letras. `isolate` (en el contenedor) evita mezclarse con otras capas. */
-/* La palabra vive en una capa propia y puede quedar en una posición de
-   subpíxel; su borde superior/inferior se suavizaría en una línea visible.
-   Desvanecer unos píxeles en cada borde lo oculta. */
+   negro y fondo crema (#E5E2DC = rgb(229, 226, 220)). `saturate` va primero y
+   `brightness(0.82)` al final para topar cada canal <= 209 < 220, evitando que
+   ningún píxel claro del video se filtre fuera de las letras. */
 .hero-word {
   mask-image: linear-gradient(to bottom, transparent, #000 12px, #000 calc(100% - 6px), transparent);
 }
 .hero-word-media video,
 .hero-word-media img {
-  filter: brightness(0.9) saturate(1.2);
+  filter: saturate(1.18) brightness(0.82);
 }
 
 /* Deriva continua de las filas (propiedad `translate`, compone con el

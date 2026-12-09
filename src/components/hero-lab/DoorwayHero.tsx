@@ -10,7 +10,7 @@ export function DoorwayHero() {
   return (
     <section id="hero" className="lab-door relative">
       <div className="lab-door-stage relative h-[calc(100svh-5.5rem)] min-h-[34rem] overflow-hidden">
-        <div aria-hidden="true" className="lab-door-media absolute inset-0 bg-[#1A1A1A]">
+        <div aria-hidden="true" className="lab-door-media absolute inset-0 bg-[#1E1E1E]">
           <video
             src="/cases/laut.mp4"
             autoPlay
@@ -21,7 +21,7 @@ export function DoorwayHero() {
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
           <p className="lab-door-caption absolute inset-x-0 bottom-0 p-6 font-bricolage text-3xl font-bold tracking-tight text-white sm:p-10 lg:text-6xl">
-            Abrimos la puerta a <span className="text-[#C9D8CD]">tu marca.</span>
+            Abrimos la puerta a <span className="font-awesome-serif italic font-normal text-[#E5E2DC]">tu marca.</span>
           </p>
         </div>
 

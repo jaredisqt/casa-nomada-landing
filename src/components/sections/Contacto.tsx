@@ -11,8 +11,6 @@ import {
 import { m, type Variants } from "framer-motion";
 import {
   AlertCircle,
-  ArrowRight,
-  ArrowUpRight,
   Check,
   Clock,
   Copy,
@@ -21,6 +19,8 @@ import {
 import { Magnetic } from "@/components/motion/Magnetic";
 import { usePointerParallax } from "@/components/motion/usePointerParallax";
 import { useVariableProximity } from "@/components/motion/useVariableProximity";
+import { BrandMark } from "@/components/ui/BrandMark";
+import { Pausa } from "@/components/ui/Pausa";
 
 const HERO_LINES: { word: string; accent?: boolean }[][] = [
   [{ word: "Hagamos" }, { word: "ruido" }],
@@ -50,7 +50,7 @@ const FAQ_ITEMS = [
   },
   {
     q: "¿En cuánto tiempo podemos arrancar un proyecto nuevo?",
-    a: "Normalmente iniciamos fase de descubrimiento dentro de los 5 a 10 días hábiles posteriores a la aprobación de propuesta, cuidando dedicar atención real a un número selecto de marcas simultáneamente.",
+    a: "Normalmente iniciamos fase de descubrimiento dentro de los 5 a 10 días hábiles posteriores a la aprobación de propuesta, cuidando dedicar atención completa a un número selecto de marcas simultáneamente.",
   },
 ];
 
@@ -273,17 +273,8 @@ export default function Contacto() {
         id="contacto-hero"
         className="relative w-full pt-6 sm:pt-10 lg:pt-12 pb-14 lg:pb-20 border-b border-[var(--border)] overflow-x-clip"
       >
-        <div className="hero-cursor-glow" aria-hidden="true" />
 
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl relative z-10">
-          <div className="flex flex-wrap items-center justify-between gap-4 pb-5 mb-10 lg:mb-14 border-b border-[var(--border)] text-[11px] font-mono uppercase tracking-[0.22em] text-[var(--text-muted)]">
-            <span className="inline-flex items-center gap-2.5 text-[var(--text-primary)] font-medium">
-              <span className="w-2 h-2 rounded-full bg-[var(--accent)]" />
-              Contacto &amp; Nuevos Proyectos
-            </span>
-            <span>(01) — Hablemos de tu marca</span>
-          </div>
-
           <m.h1
             aria-label="Hagamos ruido con propósito."
             variants={headingVariants}
@@ -292,14 +283,18 @@ export default function Contacto() {
             className="font-bricolage font-extrabold text-5xl sm:text-6xl lg:text-7xl xl:text-[5.25rem] tracking-tight leading-[0.94] text-[var(--text-primary)] select-none max-w-5xl"
           >
             {HERO_LINES.map((line, l) => (
-              <span key={l} aria-hidden="true" className="block overflow-hidden pb-[0.06em]">
+              <span
+                key={l}
+                aria-hidden="true"
+                className="block overflow-hidden pt-[0.16em] -mt-[0.16em] pb-[0.06em] [contain:layout_style]"
+              >
                 {line.map(({ word, accent }, w) => {
                   const base = accent ? 300 : 800;
                   return (
                     <Fragment key={word}>
                       <span
                         className={`inline-block whitespace-nowrap ${
-                          accent ? "italic font-light text-[var(--accent)]" : ""
+                          accent ? "font-awesome-serif italic font-normal text-[var(--accent)]" : ""
                         }`}
                         style={{ "--base-w": base } as CSSProperties}
                       >
@@ -307,7 +302,7 @@ export default function Contacto() {
                           <m.span
                             key={c}
                             variants={charVariants}
-                            data-hero-char
+                            data-hero-char={accent ? "static" : ""}
                             data-base-w={base}
                             className="inline-block"
                           >
@@ -344,9 +339,12 @@ export default function Contacto() {
             {/* Columna izquierda: Correo directo y Redes (sin bloques de ciudades debajo) */}
             <div className="lg:col-span-5 flex flex-col gap-6 lg:sticky lg:top-28 motion-reduce:lg:static">
               <div className="rounded-3xl bg-[var(--bg-card)] border border-[var(--border)] p-7 sm:p-8 shadow-sm">
-                <span className="text-xs font-mono uppercase tracking-[0.2em] text-[var(--text-muted)] block mb-3">
-                  Contacto directo
-                </span>
+                <div className="flex items-center justify-between gap-3 mb-4">
+                  <span className="text-xs font-mono uppercase tracking-[0.2em] text-[var(--text-muted)]">
+                    Contacto directo
+                  </span>
+                  <BrandMark variant="isotipo-compact" decorative className="h-4 w-auto opacity-75" />
+                </div>
                 <a
                   href="mailto:info@casanomada.com.mx"
                   data-cursor="Escribir"
@@ -404,7 +402,6 @@ export default function Contacto() {
                     className="inline-flex items-center gap-2 px-5 py-3 rounded-full text-xs font-semibold uppercase tracking-[0.16em] border border-[var(--border)] bg-white text-[var(--text-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors"
                   >
                     <span>{social.label}</span>
-                    <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
                   </a>
                 ))}
               </div>
@@ -500,7 +497,7 @@ export default function Contacto() {
                         enterKeyHint="next"
                         placeholder="Ej. Sofía Garza"
                         data-error="contact-name-error"
-                        className="form-control-editorial w-full rounded-2xl border border-[#B8B1A6] bg-[var(--bg-primary)]/70 px-4 py-3.5 text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--accent)] transition-colors"
+                        className="form-control-editorial w-full rounded-2xl border border-[#CECECE] bg-[var(--bg-primary)]/45 px-4 py-3.5 text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--accent)] transition-colors"
                       />
                       <div
                         id="contact-name-error"
@@ -535,7 +532,7 @@ export default function Contacto() {
                         aria-describedby="contact-email-hint"
                         data-error="contact-email-error"
                         placeholder="nombre@tuempresa.com"
-                        className="form-control-editorial w-full rounded-2xl border border-[#B8B1A6] bg-[var(--bg-primary)]/70 px-4 py-3.5 text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--accent)] transition-colors"
+                        className="form-control-editorial w-full rounded-2xl border border-[#CECECE] bg-[var(--bg-primary)]/45 px-4 py-3.5 text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--accent)] transition-colors"
                       />
                       <div
                         id="contact-email-error"
@@ -565,7 +562,7 @@ export default function Contacto() {
                         inputMode="tel"
                         enterKeyHint="next"
                         placeholder="+52 81 1234 5678"
-                        className="form-control-editorial w-full rounded-2xl border border-[#B8B1A6] bg-[var(--bg-primary)]/70 px-4 py-3.5 text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--accent)] transition-colors"
+                        className="form-control-editorial w-full rounded-2xl border border-[#CECECE] bg-[var(--bg-primary)]/45 px-4 py-3.5 text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--accent)] transition-colors"
                       />
                     </div>
 
@@ -585,10 +582,10 @@ export default function Contacto() {
                             <label
                               key={opt.id}
                               htmlFor={inputId}
-                              className={`inline-flex items-center gap-3.5 min-h-[52px] px-5 sm:px-6 py-3.5 rounded-full border-2 text-sm sm:text-[15px] leading-none cursor-pointer select-none transition-all duration-200 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[#475C4D] ${
+                              className={`inline-flex items-center gap-3.5 min-h-[52px] px-5 sm:px-6 py-3.5 rounded-full border-2 text-sm sm:text-[15px] leading-none cursor-pointer select-none transition-all duration-200 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[#02524F] ${
                                 checked
-                                  ? "bg-[#EDF2EE] border-[#475C4D] text-[#1A1A1A] font-semibold shadow-xs"
-                                  : "bg-white border-[#B8B1A6] text-[#1A1A1A] font-medium hover:border-[#475C4D] hover:bg-[#FAF8F5]"
+                                  ? "bg-[var(--accent-light)] border-[#02524F] text-[#1E1E1E] font-bold shadow-xs"
+                                  : "bg-white border-[#CECECE] text-[#1E1E1E] font-medium hover:border-[#02524F] hover:bg-[#E5E2DC]/40"
                               }`}
                             >
                               <input
@@ -598,7 +595,7 @@ export default function Contacto() {
                                 value={opt.id}
                                 checked={checked}
                                 onChange={() => toggleService(opt.id)}
-                                className="w-4 h-4 m-0 shrink-0 rounded accent-[#475C4D] cursor-pointer"
+                                className="w-4 h-4 m-0 shrink-0 rounded accent-[#02524F] cursor-pointer"
                               />
                               <span>{opt.label}</span>
                             </label>
@@ -625,7 +622,7 @@ export default function Contacto() {
                         defaultValue={defaultMessage}
                         data-error="contact-message-error"
                         placeholder="Cuéntanos qué construyes, tus metas para los próximos meses y fechas ideales..."
-                        className="form-control-editorial w-full rounded-2xl border border-[#B8B1A6] bg-[var(--bg-primary)]/70 px-4 py-3.5 text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--accent)] transition-colors resize-y"
+                        className="form-control-editorial w-full rounded-2xl border border-[#CECECE] bg-[var(--bg-primary)]/45 px-4 py-3.5 text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--accent)] transition-colors resize-y"
                       />
                       <div
                         id="contact-message-error"
@@ -650,7 +647,6 @@ export default function Contacto() {
                               ? "Enviando propuesta..."
                               : "Agendar conversación"}
                           </span>
-                          <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" aria-hidden="true" />
                         </button>
                       </Magnetic>
 
@@ -667,6 +663,10 @@ export default function Contacto() {
         </div>
       </section>
 
+      <Pausa>
+        No hace falta tenerlo todo resuelto para escribirnos; para eso es la primera conversación.
+      </Pausa>
+
       {/* ─── 3. PREGUNTAS FRECUENTES CON AMPLIO ESPACIO INFERIOR ─── */}
       <section
         aria-labelledby="contacto-faq-heading"
@@ -674,10 +674,6 @@ export default function Contacto() {
       >
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-4xl">
           <div className="mb-10">
-            <span className="inline-flex items-center gap-2 text-xs font-medium uppercase tracking-[0.25em] text-[var(--text-muted)] mb-3">
-              <span className="w-6 h-px bg-[var(--accent)]" />
-              (02) · Preguntas Frecuentes
-            </span>
             <h2
               id="contacto-faq-heading"
               className="font-bricolage font-extrabold text-3xl sm:text-4xl tracking-tight text-[var(--text-primary)]"

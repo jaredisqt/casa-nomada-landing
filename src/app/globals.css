@@ -1,17 +1,19 @@
 @import "tailwindcss";
 
 :root {
-  --bg-primary: #FAF8F5;
-  --bg-secondary: #F0ECE6;
+  --bg-primary: #E5E2DC;
+  --bg-secondary: #CECECE;
   --bg-card: #FFFFFF;
-  --text-primary: #1A1A1A;
-  --text-secondary: #6B6B6B;
-  --text-muted: #999999;
-  --accent: #475C4D;
-  --accent-light: rgba(71, 92, 77, 0.08);
-  --accent-medium: rgba(71, 92, 77, 0.15);
-  --border: #E8E4DE;
-  --border-light: #F0ECE6;
+  --text-primary: #1E1E1E;
+  --text-secondary: color-mix(in srgb, #1E1E1E 76%, #CECECE);
+  --text-muted: color-mix(in srgb, #1E1E1E 64%, #CECECE);
+  --accent: #02524F;
+  --accent-light: rgba(2, 82, 79, 0.09);
+  --accent-medium: rgba(2, 82, 79, 0.16);
+  --border: #CECECE;
+  --border-light: rgba(206, 206, 206, 0.55);
+  --brand-white: #FFFFFF;
+  --brand-black: #000000;
 }
 
 /* ─── Scroll themes: on-scroll color change ───
@@ -19,13 +21,13 @@
    superficies (body y el wrapper de la home). Interpolar los tokens en :root
    recalculaba el estilo de toda la página en cada frame (p95 33-50 ms medido
    con GPU integrada); animar solo el fondo deja el scroll en 16.8 ms. */
-@property --bg-primary { syntax: "<color>"; inherits: true; initial-value: #FAF8F5; }
-@property --bg-secondary { syntax: "<color>"; inherits: true; initial-value: #F0ECE6; }
-@property --text-primary { syntax: "<color>"; inherits: true; initial-value: #1A1A1A; }
-@property --text-secondary { syntax: "<color>"; inherits: true; initial-value: #6B6B6B; }
-@property --text-muted { syntax: "<color>"; inherits: true; initial-value: #999999; }
-@property --border { syntax: "<color>"; inherits: true; initial-value: #E8E4DE; }
-@property --accent { syntax: "<color>"; inherits: true; initial-value: #475C4D; }
+@property --bg-primary { syntax: "<color>"; inherits: true; initial-value: #E5E2DC; }
+@property --bg-secondary { syntax: "<color>"; inherits: true; initial-value: #CECECE; }
+@property --text-primary { syntax: "<color>"; inherits: true; initial-value: #1E1E1E; }
+@property --text-secondary { syntax: "<color>"; inherits: true; initial-value: #1E1E1E; }
+@property --text-muted { syntax: "<color>"; inherits: true; initial-value: #1E1E1E; }
+@property --border { syntax: "<color>"; inherits: true; initial-value: #CECECE; }
+@property --accent { syntax: "<color>"; inherits: true; initial-value: #02524F; }
 
 body,
 .theme-surface {
@@ -39,43 +41,58 @@ body,
 }
 
 :root[data-scroll-theme="ink"] {
-  --bg-primary: #1A1A1A;
-  --bg-secondary: rgb(250 248 245 / 0.06);
-  --text-primary: #FAF8F5;
-  --text-secondary: rgb(250 248 245 / 0.72);
-  --text-muted: rgb(250 248 245 / 0.55);
-  --border: rgb(250 248 245 / 0.14);
+  --bg-primary: #1E1E1E;
+  --bg-secondary: rgb(229 226 220 / 0.07);
+  --bg-card: color-mix(in srgb, #1E1E1E 95%, #CECECE);
+  --accent: #E5E2DC;
+  --text-primary: #E5E2DC;
+  --text-secondary: rgb(229 226 220 / 0.78);
+  --text-muted: #CECECE;
+  --border: rgb(206 206 206 / 0.2);
 }
 
 :root[data-scroll-theme="forest"] {
-  --bg-primary: #475C4D;
-  --bg-secondary: rgb(26 26 26 / 0.14);
-  --text-primary: #FAF8F5;
-  --text-secondary: rgb(250 248 245 / 0.85);
-  --text-muted: rgb(250 248 245 / 0.75); /* ≈4.6:1 sobre #475C4D */
-  --border: rgb(250 248 245 / 0.22);
-  --accent: #FAF8F5;
+  --bg-primary: #02524F;
+  --bg-secondary: rgb(0 0 0 / 0.16);
+  --bg-card: #013D3B;
+  --text-primary: #FFFFFF;
+  --text-secondary: #E5E2DC;
+  --text-muted: #CECECE;
+  --border: rgb(229 226 220 / 0.24);
+  --accent: #E5E2DC;
 }
 
-/* Componentes con fondo claro fijo (navbar) no deben heredar el tema. */
-.theme-lock-light {
-  --bg-primary: #FAF8F5;
-  --bg-secondary: #F0ECE6;
-  --text-primary: #1A1A1A;
-  --text-secondary: #6B6B6B;
-  --text-muted: #999999;
-  --border: #E8E4DE;
-  --accent: #475C4D;
+/* Fuera de la home (o antes de hidratar) cada sección pinta su propio tema.
+   En la home, ScrollThemeController pone html[data-scroll-theme] y las
+   secciones heredan el de :root: así toda la página cambia de color a la vez
+   y el fondo de .theme-surface hace la transición. Bloquear tokens y fondo
+   por sección cortaba el cambio en bordes duros. */
+.theme-lock-light,
+:root:not([data-scroll-theme]) [data-theme-section="light"] {
+  --bg-primary: #E5E2DC;
+  --bg-secondary: #CECECE;
+  --text-primary: #1E1E1E;
+  --text-secondary: color-mix(in srgb, #1E1E1E 76%, #CECECE);
+  --text-muted: color-mix(in srgb, #1E1E1E 64%, #CECECE);
+  --border: #CECECE;
+  --accent: #02524F;
+}
+
+:root:not([data-scroll-theme]) [data-theme-section="light"] {
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
 }
 
 /* Pantallas bajas (p. ej. 1280×612 en portátiles con escala 150%) */
 @custom-variant short (@media (max-height: 720px));
 
 @theme {
-  --font-bricolage: var(--font-bricolage), sans-serif;
-  --font-sans: var(--font-inter), sans-serif;
-  --color-accent: #475C4D;
-  --color-accent-light: rgba(71, 92, 77, 0.08);
+  --font-bricolage: var(--font-bricolage-var), sans-serif;
+  --font-sans: var(--font-kern-var), system-ui, sans-serif;
+  --font-awesome-serif: var(--font-awesome-serif-var), Georgia, serif;
+  --font-awesome-tall: var(--font-awesome-tall-var), var(--font-awesome-serif-var), Georgia, serif;
+  --color-accent: #02524F;
+  --color-accent-light: rgba(2, 82, 79, 0.09);
   --animate-scroll: scroll 35s linear infinite;
   --animate-fade-in-up: fade-in-up 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   --animate-fade-in: fade-in 0.6s ease-out forwards;
@@ -129,32 +146,20 @@ html {
 }
 
 body {
-  font-family: var(--font-inter), system-ui, sans-serif;
+  font-family: var(--font-kern-var), system-ui, sans-serif;
   background-color: var(--bg-primary);
   color: var(--text-primary);
 }
 
-/* ─── Noise/Grain Overlay ─── */
+/* ─── Noise/Grain Overlay (estático para evitar repintados a pantalla completa) ─── */
 .noise-overlay::before {
   content: "";
   position: fixed;
-  top: -50%;
-  left: -50%;
-  right: -50%;
-  bottom: -50%;
-  width: 200%;
-  height: 200%;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
   pointer-events: none;
   z-index: 9999;
-  animation: grain-shift 8s steps(10) infinite;
   opacity: 0.4;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .noise-overlay::before {
-    animation: none;
-  }
 }
 
 /* ─── Horizontal Scroll ─── */
@@ -250,11 +255,11 @@ body {
   }
 }
 
-/* Texto que entra deslizándose desde la derecha */
+/* Texto que entra deslizándose desde la derecha (sin fundido) */
 @media (prefers-reduced-motion: no-preference) {
   @supports ((animation-timeline: view()) and (animation-range: entry)) {
     @keyframes slide-in-x {
-      from { transform: translateX(12%); opacity: 0.2; }
+      from { transform: translateX(12%); }
     }
 
     .slide-in-x {
@@ -265,11 +270,11 @@ body {
   }
 }
 
-/* Titular de cierre que crece al entrar */
+/* Titular de cierre que crece al entrar (sin fundido) */
 @media (prefers-reduced-motion: no-preference) {
   @supports ((animation-timeline: view()) and (animation-range: entry)) {
     @keyframes scale-in-view {
-      from { transform: translateY(10vh) scale(0.72); opacity: 0.15; }
+      from { transform: translateY(10vh) scale(0.72); }
     }
 
     .scale-in-view {
@@ -287,23 +292,22 @@ body {
   -webkit-text-stroke: 1.5px var(--text-primary);
 }
 
-/* Palabra monumental en contorno (decorativa) */
+/* Palabra monumental en contorno (usada en 404 / decorativos) */
 .hero-outline {
   color: transparent;
   -webkit-text-stroke: 1.5px color-mix(in srgb, var(--text-primary) 12%, transparent);
 }
 
-/* Hero: letras con tipografía variable (peso base por letra en --base-w).
-   useVariableProximity sobrescribe font-variation-settings cerca del cursor. */
+/* Hero: letras reactivas al cursor.
+   useVariableProximity gestiona el suavizado en rAF (sin transition CSS para
+   no reiniciar interpolaciones de Layout/Paint en cada frame). */
 [data-hero-char] {
   font-variation-settings: "wght" var(--base-w, 800), "wdth" 100;
 }
-/* El suavizado lo hace useVariableProximity (sin transición CSS, que se
-   reiniciaba en cada frame). */
-
-/* El resplandor que seguía al cursor se retiró: se percibía como una sombra
-   con retraso. La clase se conserva oculta por si alguna vista aún la monta. */
-.hero-cursor-glow { display: none; }
+[data-hero-char="static"] {
+  font-variation-settings: normal;
+  transform-origin: 50% 78%;
+}
 
 /* Cards con inclinación 3D y brillo (TiltCard) */
 .tilt-card { transition: transform 450ms cubic-bezier(0.16, 1, 0.3, 1); }
@@ -358,7 +362,7 @@ body {
   overscroll-behavior: contain;
 }
 .showreel-dialog::backdrop {
-  background: rgb(26 26 26 / 0.82);
+  background: rgb(30 30 30 / 0.82);
   backdrop-filter: blur(6px);
   overflow: hidden;
   overscroll-behavior: contain;
@@ -382,14 +386,14 @@ body {
     .showreel-dialog[open] { opacity: 0; transform: scale(0.94); }
   }
   .showreel-dialog::backdrop {
-    background: rgb(26 26 26 / 0);
+    background: transparent;
     transition-property: background-color, display, overlay;
     transition-duration: 320ms;
     transition-behavior: allow-discrete;
   }
-  .showreel-dialog[open]::backdrop { background: rgb(26 26 26 / 0.82); }
+  .showreel-dialog[open]::backdrop { background: rgb(30 30 30 / 0.82); }
   @starting-style {
-    .showreel-dialog[open]::backdrop { background: rgb(26 26 26 / 0); }
+    .showreel-dialog[open]::backdrop { background: transparent; }
   }
 }
 
@@ -401,35 +405,37 @@ body {
       calc(var(--px, 0) * 18px * var(--depth, 1))
       calc(var(--py, 0) * 9px * var(--depth, 1));
     rotate: calc(var(--px, 0) * 2.2deg * var(--depth, 1));
-    will-change: translate, rotate;
     transition: translate 550ms cubic-bezier(0.16, 1, 0.3, 1), rotate 550ms cubic-bezier(0.16, 1, 0.3, 1);
   }
 }
 
 /* ─── Superficies temáticas locales (vistas secundarias sin tocar :root) ─── */
-.surface-ink {
-  --bg-primary: #1A1A1A;
-  --bg-secondary: rgb(250 248 245 / 0.06);
-  --bg-card: #222220;
-  --text-primary: #FAF8F5;
-  --text-secondary: rgb(250 248 245 / 0.72);
-  --text-muted: rgb(250 248 245 / 0.55);
-  --border: rgb(250 248 245 / 0.14);
-  background-color: #1A1A1A;
-  color: #FAF8F5;
+.surface-ink,
+:root:not([data-scroll-theme]) [data-theme-section="ink"] {
+  --bg-primary: #1E1E1E;
+  --bg-secondary: rgb(229 226 220 / 0.07);
+  --bg-card: color-mix(in srgb, #1E1E1E 95%, #CECECE);
+  --text-primary: #E5E2DC;
+  --text-secondary: rgb(229 226 220 / 0.78);
+  --text-muted: #CECECE;
+  --border: rgb(206 206 206 / 0.2);
+  --accent: #E5E2DC;
+  background-color: #1E1E1E;
+  color: #E5E2DC;
 }
 
-.surface-forest {
-  --bg-primary: #475C4D;
-  --bg-secondary: rgb(26 26 26 / 0.14);
-  --bg-card: #3D5042;
-  --text-primary: #FAF8F5;
-  --text-secondary: rgb(250 248 245 / 0.85);
-  --text-muted: rgb(250 248 245 / 0.75);
-  --border: rgb(250 248 245 / 0.22);
-  --accent: #FAF8F5;
-  background-color: #475C4D;
-  color: #FAF8F5;
+.surface-forest,
+:root:not([data-scroll-theme]) [data-theme-section="forest"] {
+  --bg-primary: #02524F;
+  --bg-secondary: rgb(0 0 0 / 0.16);
+  --bg-card: #013D3B;
+  --text-primary: #FFFFFF;
+  --text-secondary: #E5E2DC;
+  --text-muted: #CECECE;
+  --border: rgb(229 226 220 / 0.24);
+  --accent: #E5E2DC;
+  background-color: #02524F;
+  color: #FFFFFF;
 }
 
 /* ─── View Transitions: header fijo + filtro de portafolio (group-element-transitions) ─── */
@@ -521,7 +527,7 @@ body {
 .choice-pill-input:checked + .choice-pill-label {
   background-color: var(--accent);
   border-color: var(--accent);
-  color: #FAF8F5;
+  color: #FFFFFF;
 }
 
 /* ─── Validación diferida tras interacción (:user-invalid guide) ─── */
@@ -634,7 +640,7 @@ body {
 }
 
 .case-dialog::backdrop {
-  background-color: rgb(26 26 26 / 0);
+  background-color: transparent;
   backdrop-filter: blur(6px);
   overflow: hidden;
   overscroll-behavior: contain;
@@ -649,7 +655,7 @@ body {
 }
 
 .case-dialog[open]:where(:not([data-closing]))::backdrop {
-  background-color: rgb(26 26 26 / 0.72);
+  background-color: rgb(30 30 30 / 0.72);
 }
 
 @starting-style {
@@ -657,7 +663,7 @@ body {
     opacity: 0;
   }
   .case-dialog[open]:where(:not([data-closing]))::backdrop {
-    background-color: rgb(26 26 26 / 0);
+    background-color: transparent;
   }
 }
 
@@ -710,4 +716,257 @@ body {
     stroke-dashoffset: 1;
     animation: editorial-stroke-draw 2s cubic-bezier(0.16, 1, 0.3, 1) 0.25s forwards;
   }
+}
+
+/* ─── Servicios: hero portada tipográfica ───
+   El titular llena el ancho como el póster "UNFOR——GETTABLE" del moodboard; la
+   raya de "ELE——VAN" es el conector de C——N. */
+.svc-hero {
+  margin-top: calc(-5.5rem - env(safe-area-inset-top, 0px));
+  background: #02524F;
+  color: #E5E2DC;
+}
+.svc-hero-inner {
+  container-type: inline-size;
+  display: grid;
+  grid-template-areas: "title" "lede";
+  gap: 2.5rem;
+  /* Portada de pantalla completa: la hoja empieza justo debajo del pliegue */
+  min-height: 100svh;
+  align-content: center;
+  padding-top: calc(5.5rem + env(safe-area-inset-top, 0px) + 4rem);
+  padding-bottom: 3.5rem;
+}
+.svc-hero-title {
+  grid-area: title;
+  font-size: clamp(3.5rem, 17.5cqi, 8.75rem);
+  font-weight: 500;
+  line-height: 0.9;
+  letter-spacing: -0.005em;
+}
+.svc-hero-line {
+  display: flex;
+  align-items: center;
+  gap: 0.08em;
+}
+/* La cola de la Q baja más que el resto: su línea guarda ese espacio */
+.svc-hero-line--split { justify-content: space-between; padding-bottom: 0.26em; }
+.svc-hero-line--last { justify-content: flex-end; }
+.svc-hero-word { display: block; overflow: clip; padding-bottom: 0.14em; margin-bottom: -0.14em; }
+.svc-hero-word > span { display: block; }
+.svc-rule {
+  flex: 1;
+  min-width: 0.4em;
+  height: 0.05em;
+  margin-inline: 0.06em;
+  background: currentColor;
+  translate: 0 -0.04em;
+}
+.svc-hero-lede {
+  grid-area: lede;
+  max-width: 34ch;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: rgb(229 226 220 / 0.78);
+}
+
+@media (min-width: 64rem) {
+  .svc-hero-inner {
+    grid-template-areas: "title";
+    height: 100svh;
+    min-height: 36rem;
+    max-height: 68rem;
+    align-content: end;
+    padding-top: calc(5.5rem + env(safe-area-inset-top, 0px) + 2rem);
+    padding-bottom: 2.5rem;
+  }
+  .svc-hero-title { font-size: clamp(6rem, min(17.5cqi, 25svh), 15rem); }
+  /* El párrafo ocupa el hueco a la izquierda de "MARCAS." */
+  .svc-hero-lede {
+    grid-area: title;
+    align-self: end;
+    justify-self: start;
+    max-width: min(30ch, 30cqi);
+    margin-bottom: 0.75rem;
+    font-size: 1rem;
+  }
+}
+
+/* ─── Transición hero → contenido: "la hoja que sube" ───
+   El hero se queda fijo y el contenido sube encima como una hoja con esquinas
+   redondeadas; mientras lo cubre, la portada se hunde (se aleja y se oscurece).
+   Todo es CSS: sticky + una línea de tiempo de vista sobre la hoja. */
+.svc-scope { timeline-scope: --svc-sheet; }
+.svc-after {
+  position: relative;
+  z-index: 1;
+  background: var(--bg-primary);
+  view-timeline: --svc-sheet block;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .svc-hero { position: sticky; top: 0; z-index: 0; }
+  .svc-after {
+    border-radius: clamp(1.5rem, 3vw, 3rem) clamp(1.5rem, 3vw, 3rem) 0 0;
+    box-shadow: 0 -1.5rem 3rem -1rem rgb(0 0 0 / 0.35);
+  }
+
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @keyframes svc-sink {
+      to { scale: 0.9; translate: 0 -4%; }
+    }
+    @keyframes svc-shade-in {
+      to { opacity: 0.55; }
+    }
+    .svc-hero-inner {
+      transform-origin: 50% 100%;
+      animation: svc-sink linear both;
+      animation-timeline: --svc-sheet;
+      animation-range: entry 0% entry 100%;
+    }
+    .svc-hero::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: #000000;
+      opacity: 0;
+      pointer-events: none;
+      animation: svc-shade-in linear both;
+      animation-timeline: --svc-sheet;
+      animation-range: entry 0% entry 100%;
+    }
+  }
+
+  /* Entrada: las palabras suben desde su línea y la raya se dibuja */
+  @keyframes svc-rise { from { translate: 0 105%; } }
+  @keyframes svc-draw { from { scale: 0 1; } }
+  .svc-hero-word > span { animation: svc-rise 900ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+  [data-row="2"] .svc-hero-word > span { animation-delay: 90ms; }
+  [data-row="3"] .svc-hero-word > span { animation-delay: 180ms; }
+  .svc-rule { transform-origin: left center; animation: svc-draw 800ms cubic-bezier(0.22, 1, 0.36, 1) 450ms both; }
+}
+
+/* ─── Clientes: hero tríptico ───
+   Tres videos verticales de clientes, uno junto a otro y a sangre, con el
+   titular y una sola acción abajo. */
+.cli-hero {
+  margin-top: calc(-5.5rem - env(safe-area-inset-top, 0px));
+  background: #1E1E1E;
+  color: #FFFFFF;
+}
+.cli-hero-strip {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+.cli-hero-reel { position: relative; overflow: clip; }
+.cli-hero-reel video { width: 100%; height: 100%; object-fit: cover; }
+.cli-hero-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, rgb(0 0 0 / 0.4), transparent 22%, transparent 55%, rgb(0 0 0 / 0.7));
+}
+.cli-hero-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  align-content: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem 3rem;
+  min-height: 100svh;
+  padding-top: calc(5.5rem + env(safe-area-inset-top, 0px) + 2rem);
+  padding-bottom: clamp(1.75rem, 5svh, 3rem);
+}
+.cli-hero-title {
+  max-width: 14ch;
+  font-size: clamp(2.5rem, 1.6rem + 3.6vw, 5.5rem);
+  font-weight: 400;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+}
+.cli-hero-cta {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.65rem 1.5rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 1rem;
+  outline-offset: 4px;
+}
+.cli-hero-cta:hover { background: #FFFFFF; color: #1E1E1E; }
+.cli-hero-cta:focus-visible { outline: 2px solid #FFFFFF; }
+
+/* ─── Clientes: casos como paneles expandibles ───
+   Cada panel es una imagen o video con el nombre arriba y hasta dos cifras
+   abajo; un botón invisible cubre todo el panel y abre la ficha. */
+.cases-panels { display: flex; flex-direction: column; gap: 0.75rem; }
+.case-panel {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: clip;
+  min-height: 5.5rem;
+  border-radius: 1.5rem;
+  background: #1E1E1E;
+  color: #FFFFFF;
+}
+.case-panel[data-active] { min-height: 28rem; }
+.case-panel-media { position: absolute; inset: 0; z-index: -2; }
+.case-panel-shade {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(to bottom, rgb(0 0 0 / 0.55), transparent 35%, transparent 60%, rgb(0 0 0 / 0.6));
+}
+.case-panel:not([data-active]) .case-panel-shade { background: rgb(0 0 0 / 0.5); }
+.case-panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 1rem;
+  padding: 1.25rem 1.5rem;
+}
+.case-panel-name {
+  font-size: clamp(1.75rem, 1.4rem + 1.4vw, 3rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.case-panel-loc { font-size: 0.875rem; color: rgb(255 255 255 / 0.75); }
+.case-panel-metrics { display: flex; flex-wrap: wrap; gap: 1rem 2rem; padding: 0 1.5rem 1.5rem; }
+.case-panel:not([data-active]) .case-panel-metrics { display: none; }
+.case-panel-metrics > div { display: flex; flex-direction: column-reverse; }
+.case-panel-metrics dd { font-size: 1.875rem; font-weight: 800; line-height: 1.1; }
+.case-panel-metrics dt { font-size: 0.75rem; color: rgb(255 255 255 / 0.75); }
+.case-panel-hit {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  cursor: pointer;
+}
+.case-panel-hit:focus-visible { outline: 2px solid #FFFFFF; outline-offset: -4px; }
+@media (min-width: 64rem) {
+  .cases-panels { flex-direction: row; height: min(85svh, 48rem); }
+  .case-panel { flex: 1 1 0; min-width: 0; min-height: 0; }
+  .case-panel[data-active] { flex-grow: 4.5; min-height: 0; }
+  .case-panel:not([data-active]) .case-panel-head {
+    height: 100%;
+    writing-mode: vertical-rl;
+    rotate: 180deg;
+    flex-wrap: nowrap;
+    align-items: center;
+  }
+  .case-panel:not([data-active]) .case-panel-name { font-size: 2rem; white-space: nowrap; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes case-panel-in { from { opacity: 0; translate: 0 1rem; } }
+  .case-panel { transition: flex-grow 700ms cubic-bezier(0.22, 1, 0.36, 1); }
+  .case-panel-media { transition: scale 700ms cubic-bezier(0.22, 1, 0.36, 1); }
+  .case-panel[data-active]:hover .case-panel-media { scale: 1.03; }
+  .case-panel[data-active] .case-panel-metrics { animation: case-panel-in 600ms cubic-bezier(0.22, 1, 0.36, 1) 200ms both; }
+  .cli-hero-cta { transition: background-color 250ms ease, color 250ms ease; }
 }

@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Fragment, useEffect, useRef, type CSSProperties } from "react";
-import { ArrowDownRight, ArrowRight, Play, Sparkles } from "lucide-react";
+import { Play } from "lucide-react";
 import { m, type Variants } from "framer-motion";
 import { Magnetic } from "@/components/motion/Magnetic";
 import { usePointerParallax } from "@/components/motion/usePointerParallax";
@@ -13,6 +13,7 @@ import { TiltCard } from "@/components/motion/TiltCard";
 import { RollingLabel } from "@/components/motion/RollingLabel";
 import { ShowreelDialog, openShowreel } from "@/components/motion/ShowreelDialog";
 import "./hero.css";
+import { Pausa } from "@/components/ui/Pausa";
 
 const TITLE = "Creatividad que transforma marcas.";
 
@@ -31,7 +32,6 @@ const WORD_CLIPS = [
 
 interface GalleryCard {
   src: string;
-  tag: string;
   /** Formato horizontal (4:3); por defecto vertical (4:5). */
   wide?: boolean;
 }
@@ -39,20 +39,20 @@ interface GalleryCard {
 /* Cada fila se repite 3 veces para que la deriva (−33.3%) y el desplazamiento
    con el scroll nunca muestren un hueco. Formatos mezclados a propósito. */
 const ROW_A: GalleryCard[] = [
-  { src: "/work-media/work-1.jpg", tag: "Estrategia" },
-  { src: "/cases/unilabor.jpg", tag: "Unilabor", wide: true },
-  { src: "/work-media/work-5.jpg", tag: "Dirección de arte" },
-  { src: "/work-media/work-4.jpg", tag: "Producción", wide: true },
-  { src: "/cases/715.jpg", tag: "7:Quince" },
-  { src: "/work-media/work-2.jpg", tag: "Contenido", wide: true },
+  { src: "/work-media/work-1.jpg" },
+  { src: "/cases/unilabor.jpg", wide: true },
+  { src: "/work-media/work-5.jpg" },
+  { src: "/work-media/work-4.jpg", wide: true },
+  { src: "/cases/715.jpg" },
+  { src: "/work-media/work-2.jpg", wide: true },
 ];
 const ROW_B: GalleryCard[] = [
-  { src: "/work-media/work-6.jpg", tag: "Identidad", wide: true },
-  { src: "/nosotros.jpg", tag: "Estudio" },
-  { src: "/work-media/work-2.jpg", tag: "Contenido" },
-  { src: "/cases/715.jpg", tag: "7:Quince", wide: true },
-  { src: "/work-media/work-1.jpg", tag: "Estrategia" },
-  { src: "/cases/unilabor.jpg", tag: "Unilabor", wide: true },
+  { src: "/work-media/work-6.jpg", wide: true },
+  { src: "/nosotros.jpg" },
+  { src: "/work-media/work-2.jpg" },
+  { src: "/cases/715.jpg", wide: true },
+  { src: "/work-media/work-1.jpg" },
+  { src: "/cases/unilabor.jpg", wide: true },
 ];
 
 const COPIES = [0, 1, 2];
@@ -94,21 +94,7 @@ export default function Hero() {
         className="relative flex min-h-[calc(100svh-5.5rem)] flex-col pt-6 sm:pt-8"
       >
         <div className="hero-intro container mx-auto max-w-[96rem] px-4 sm:px-6 lg:px-10">
-          <m.div
-            custom={0}
-            variants={metaVariants}
-            initial="hidden"
-            animate="visible"
-            className="flex items-center justify-between gap-4 border-b border-[var(--border)] pb-3 font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.2em] text-[var(--text-secondary)]"
-          >
-            <span>Estudio creativo</span>
-            <span className="hidden md:inline">Branding — Contenido — Ads — Web</span>
-            <span className="inline-flex items-center gap-1.5">
-              Desliza <ArrowDownRight className="w-3.5 h-3.5" aria-hidden="true" />
-            </span>
-          </m.div>
-
-          <div className="mt-8 lg:mt-12 grid gap-8 lg:grid-cols-12 lg:items-end">
+          <div className="mt-4 lg:mt-8 grid gap-8 lg:grid-cols-12 lg:items-end">
             <m.h1
               aria-label={TITLE}
               variants={headingVariants}
@@ -117,17 +103,23 @@ export default function Hero() {
               className="lg:col-span-8 font-bricolage font-extrabold text-[clamp(2.75rem,6.4vw,7rem)] tracking-[-0.045em] leading-[0.92] text-[var(--text-primary)] select-none"
             >
               {TITLE_LINES.map((line, l) => (
-                <span key={l} aria-hidden="true" className="block overflow-hidden pb-[0.06em]">
+                <span
+                  key={l}
+                  aria-hidden="true"
+                  className="block overflow-hidden pt-[0.16em] -mt-[0.16em] pb-[0.06em] [contain:layout_style]"
+                >
                   {line.map(({ word, accent }, w) => (
                     <Fragment key={word}>
                       <span
-                        className={`inline-block whitespace-nowrap ${accent ? "text-[var(--accent)]" : ""}`}
+                        className={`inline-block whitespace-nowrap ${
+                          accent ? "font-awesome-serif italic font-normal text-[var(--accent)]" : ""
+                        }`}
                       >
                         {Array.from(word).map((char, c) => (
                           <m.span
                             key={c}
                             variants={charVariants}
-                            data-hero-char
+                            data-hero-char={accent ? "static" : ""}
                             data-base-w={800}
                             className="inline-block"
                           >
@@ -169,7 +161,6 @@ export default function Hero() {
                     className="inline-flex items-center justify-center gap-2.5 bg-[var(--accent)] text-white px-7 py-3.5 rounded-full text-sm font-medium hover:brightness-110 hover:shadow-lg hover:shadow-[var(--accent)]/25 active:scale-[0.97] transition-[filter,box-shadow,scale] duration-200 group"
                   >
                     <RollingLabel>Iniciar proyecto</RollingLabel>
-                    <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform duration-300" aria-hidden="true" />
                   </Link>
                 </Magnetic>
 
@@ -179,7 +170,6 @@ export default function Hero() {
                     className="group inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full text-sm font-medium text-[var(--text-primary)] border border-[var(--border)] bg-white/75 backdrop-blur-sm hover:border-[var(--accent)] hover:text-[var(--accent)] active:scale-[0.97] transition-[color,border-color,scale] duration-200"
                   >
                     <RollingLabel>Ver portafolio</RollingLabel>
-                    <ArrowDownRight className="w-4 h-4 group-hover:rotate-[-45deg] transition-transform duration-300" aria-hidden="true" />
                   </Link>
                 </Magnetic>
               </m.div>
@@ -216,10 +206,6 @@ export default function Hero() {
                           className="object-cover"
                         />
                       </TiltCard>
-                      <figcaption className="mt-2.5 flex items-baseline justify-between gap-3 font-mono text-[10px] lg:text-[11px] uppercase tracking-[0.16em] text-[var(--text-secondary)]">
-                        <span className="text-[var(--text-primary)]">{card.tag}</span>
-                        <span>({String(i + 1).padStart(2, "0")})</span>
-                      </figcaption>
                     </figure>
                   )),
                 )}
@@ -229,20 +215,16 @@ export default function Hero() {
         </div>
       </div>
 
-      {/* ─── 3. Showreel: se abre a pantalla completa al llegar ─── */}
-      <div className="pt-16 lg:pt-24">
-        <div className="container mx-auto max-w-[96rem] px-4 sm:px-6 lg:px-10 mb-5 flex items-end justify-between gap-4">
-          <p className="font-bricolage font-extrabold text-3xl sm:text-4xl lg:text-5xl tracking-[-0.04em] text-[var(--text-primary)]">
-            Showreel
-          </p>
-          <p className="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.2em] text-[var(--text-secondary)]">
-            Casa Nómada — Selección de trabajo
-          </p>
-        </div>
+      {/* Pausa entre la galería y el showreel */}
+      <Pausa>
+        Cada marca que tocamos empieza con una conversación y termina en algo que se reconoce sin leer su nombre.
+      </Pausa>
 
+      {/* ─── 3. Showreel: se abre a pantalla completa al llegar ─── */}
+      <div>
         <div
           data-hero-reel
-          className="hero-reel relative mx-4 sm:mx-6 lg:mx-10 aspect-[16/10] sm:aspect-video rounded-3xl overflow-hidden bg-[#1A1A1A]"
+          className="hero-reel relative mx-4 sm:mx-6 lg:mx-10 aspect-[16/10] sm:aspect-video rounded-3xl overflow-hidden bg-[#1E1E1E]"
         >
           <HeroReelVideo reduce={reduce} />
           <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-black/10 pointer-events-none" />
@@ -256,30 +238,16 @@ export default function Hero() {
             data-cursor="Ver reel"
             className="group/reel absolute inset-0 z-10 grid place-items-center cursor-pointer focus-visible:outline-4 focus-visible:-outline-offset-8 focus-visible:outline-white"
           >
-            <span className="grid place-items-center w-16 h-16 lg:w-24 lg:h-24 rounded-full bg-white/90 text-[#1A1A1A] shadow-xl backdrop-blur-sm transition-[scale,background-color] duration-200 group-hover/reel:scale-110 group-hover/reel:bg-white group-active/reel:scale-95">
+            <span className="grid place-items-center w-16 h-16 lg:w-24 lg:h-24 rounded-full bg-white/90 text-[#1E1E1E] shadow-xl backdrop-blur-sm transition-[scale,background-color] duration-200 group-hover/reel:scale-110 group-hover/reel:bg-white group-active/reel:scale-95">
               <Play className="w-6 h-6 lg:w-8 lg:h-8 translate-x-0.5 fill-current" aria-hidden="true" />
             </span>
           </button>
 
           <div className="hero-reel-caption pointer-events-none absolute inset-x-0 bottom-0 p-5 sm:p-8 lg:p-12 flex flex-col sm:flex-row sm:items-end justify-between gap-4 text-white z-20">
             <div>
-              <span className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.25em] text-white/75 mb-2">
-                <Sparkles className="w-3.5 h-3.5 text-white" aria-hidden="true" />
-                Showreel · Casa Nómada
-              </span>
               <p className="font-bricolage font-bold text-2xl sm:text-3xl lg:text-5xl tracking-tight max-w-3xl">
                 Ecosistemas visuales para marcas que lideran.
               </p>
-            </div>
-            <div className="flex items-center gap-2 flex-wrap">
-              {["Branding", "Contenido", "Ads", "Web"].map((pill) => (
-                <span
-                  key={pill}
-                  className="text-[11px] uppercase tracking-[0.18em] px-3 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-white"
-                >
-                  {pill}
-                </span>
-              ))}
             </div>
           </div>
         </div>

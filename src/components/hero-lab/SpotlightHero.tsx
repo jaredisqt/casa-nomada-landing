@@ -52,7 +52,7 @@ export function SpotlightHero() {
     <section
       ref={ref}
       id="hero"
-      className="lab-spot relative isolate flex min-h-[calc(100svh-5.5rem)] flex-col overflow-hidden bg-[#121212] text-[#FAF8F5]"
+      className="lab-spot relative isolate flex min-h-[calc(100svh-5.5rem)] flex-col overflow-hidden bg-[#1E1E1E] text-[#E5E2DC]"
     >
       <div aria-hidden="true" className="absolute inset-0 -z-10 grid grid-cols-3">
         {CLIPS.map((src) => (
@@ -65,7 +65,7 @@ export function SpotlightHero() {
         <div className="flex items-center justify-between border-b border-white/15 pb-3 font-mono text-[10px] uppercase tracking-[0.2em] text-white/60 sm:text-[11px]">
           <span>Estudio creativo</span>
           <span className="lab-spot-hint hidden items-center gap-2 sm:inline-flex">
-            <span className="h-2 w-2 rounded-full bg-[#9DB5A3]" /> Mueve el cursor: ilumina el trabajo
+            <span className="h-2 w-2 rounded-full bg-[#02524F]" /> Mueve el cursor: ilumina el trabajo
           </span>
         </div>
 
@@ -75,7 +75,7 @@ export function SpotlightHero() {
         >
           <span aria-hidden="true" className="block">Creatividad que</span>
           <span aria-hidden="true" className="block">
-            transforma <span className="text-[#9DB5A3]">marcas.</span>
+            transforma <span className="text-[#CECECE]">marcas.</span>
           </span>
         </h1>
 

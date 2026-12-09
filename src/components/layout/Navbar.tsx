@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useState, useEffect, useSyncExternalStore, useRef } from "react";
 import { m, AnimatePresence, Variants } from "framer-motion";
+import { BrandMark } from "@/components/ui/BrandMark";
 
 interface NavLink {
   label: string;
@@ -18,7 +18,6 @@ const NAV_LINKS: NavLink[] = [
   { label: "Contacto", href: "/contacto" },
 ];
 
-// Mobile menu animation variants
 const menuVariants: Variants = {
   hidden: { opacity: 0 },
   visible: {
@@ -44,7 +43,7 @@ const linkVariants: Variants = {
     y: 0,
     transition: {
       duration: 0.4,
-      ease: [0.16, 1, 0.3, 1], // fluid ease out
+      ease: [0.16, 1, 0.3, 1],
     },
   },
   exit: {
@@ -83,7 +82,6 @@ export function Navbar() {
 
   const navRef = useRef<HTMLElement>(null);
 
-  // Close menu on click outside or scroll
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent | TouchEvent) => {
       if (isOpen && navRef.current && !navRef.current.contains(event.target as Node)) {
@@ -104,7 +102,7 @@ export function Navbar() {
         window.addEventListener("scroll", handleScroll, { passive: true });
       }, 50);
     }
-    
+
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
       document.removeEventListener("touchstart", handleClickOutside);
@@ -112,16 +110,15 @@ export function Navbar() {
     };
   }, [isOpen]);
 
-  // Dynamically set theme-color meta tag
+  // Dynamically set theme-color meta tag matching official cream #E5E2DC
   useEffect(() => {
     let meta = document.querySelector('meta[name="theme-color"]') as HTMLMetaElement | null;
     if (!meta) {
-      meta = document.createElement('meta');
-      meta.name = 'theme-color';
+      meta = document.createElement("meta");
+      meta.name = "theme-color";
       document.head.appendChild(meta);
     }
-    // Always match the page background — the navbar floats below the notch
-    meta.content = '#FAF8F5';
+    meta.content = "#E5E2DC";
   }, [isOpen, isScrolled]);
 
   // Scroll to top on route change (preserve hash deep-links like /clientes#7quince)
@@ -175,47 +172,52 @@ export function Navbar() {
           md:max-w-3xl lg:max-w-4xl
           rounded-[22px]
           transition-all duration-300 ease-out
-          ${isScrolled || isOpen
-            ? 'bg-[#F4F1ED]/85 backdrop-blur-xl shadow-lg shadow-black/[0.06] border border-black/[0.04]'
-            : 'bg-[#F4F1ED]/60 backdrop-blur-md shadow-md shadow-black/[0.03] border border-black/[0.03]'
+          ${
+            isScrolled || isOpen
+              ? "bg-[#FFFFFF]/82 backdrop-blur-xl shadow-lg shadow-black/[0.06] border border-[#CECECE]/70"
+              : "bg-[#FFFFFF]/60 backdrop-blur-md shadow-md shadow-black/[0.03] border border-[#CECECE]/50"
           }
         `}
       >
-        {/* Inner content with padding */}
         <div className="flex items-center justify-between h-14 sm:h-16 px-4 sm:px-6">
-          {/* Left: Brand Name */}
+          {/* Left: Compact horizontal wordmark CN_VLogotipo 6 (C. NOMADA) */}
           <div className="flex-1 flex justify-start">
             <Link
               href="/"
+              aria-label="Casa Nómada — Inicio"
               onClick={(e) => {
                 if (isOpen) setIsOpen(false);
                 handleLinkClick(e, "/");
               }}
-              className="text-[15px] sm:text-base font-bold tracking-tight text-[var(--text-primary)] font-sans whitespace-nowrap"
+              className="inline-flex items-center py-1"
             >
-              Casa Nómada
+              <BrandMark
+                variant="vlogotipo"
+                alt="Casa Nómada"
+                priority
+                className="h-8 sm:h-9 w-auto"
+              />
             </Link>
           </div>
 
-          {/* Center: Logo (opens mobile menu on tap) */}
+          {/* Center: Star isotipo CN_V2Isotipo 6 (opens mobile menu on tap) */}
           <div className="flex-shrink-0 flex justify-center">
             <Link
               href="/"
+              aria-label={isMobile ? "Abrir menú de navegación" : "Casa Nómada"}
               onClick={handleLogoClick}
               className="block select-none"
             >
               <m.div
                 animate={{ rotate: isOpen && isMobile ? -180 : 0 }}
                 transition={{ duration: 0.25, ease: "easeOut" }}
-                className="relative w-9 h-9 sm:w-10 sm:h-10 cursor-pointer active:scale-95 transition-transform"
+                className="relative w-7 h-7 sm:w-8 sm:h-8 cursor-pointer active:scale-95 transition-transform flex items-center justify-center"
               >
-                <Image
-                  src="/logo.png"
-                  alt="Casa Nómada Logo"
-                  fill
-                  sizes="40px"
-                  className="object-contain"
+                <BrandMark
+                  variant="isotipo-star"
+                  alt="Isotipo estrella Casa Nómada"
                   priority
+                  className="w-full h-full"
                 />
               </m.div>
             </Link>
@@ -233,18 +235,16 @@ export function Navbar() {
                   onClick={(e) => handleLinkClick(e, link.href)}
                   className={`relative text-sm font-medium transition-colors py-1 group ${
                     isActive
-                      ? "text-[var(--accent)]"
+                      ? "text-[var(--accent)] font-bold"
                       : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                   }`}
                 >
                   {link.label}
 
-                  {/* Hover underline */}
                   {!isActive && (
                     <span className="absolute left-0 -bottom-1 w-0 h-[1.5px] bg-[var(--accent)] group-hover:w-full transition-all duration-300" />
                   )}
 
-                  {/* Active underline */}
                   {isActive && (
                     <m.div
                       layoutId={isMobile ? undefined : "navbar-underline"}
@@ -265,7 +265,7 @@ export function Navbar() {
         </div>
       </div>
 
-      {/* Floating Mobile Dropdown — detached from the pill */}
+      {/* Floating Mobile Dropdown */}
       <AnimatePresence>
         {isOpen && isMobile && (
           <m.div
@@ -273,7 +273,7 @@ export function Navbar() {
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.4, ease: [0.2, 0, 0.1, 1] }}
-            className="pointer-events-auto mx-3 sm:mx-4 mt-2 rounded-[22px] bg-[#F4F1ED] shadow-xl shadow-black/[0.08] border border-black/[0.05] overflow-hidden"
+            className="pointer-events-auto mx-3 sm:mx-4 mt-2 rounded-[22px] bg-[#FFFFFF]/95 backdrop-blur-xl shadow-xl shadow-black/[0.08] border border-[#CECECE] overflow-hidden"
           >
             <m.div
               variants={menuVariants}
@@ -289,7 +289,7 @@ export function Navbar() {
                     <Link
                       href={link.href}
                       onClick={(e) => handleMobileLinkClick(e, link.href)}
-                      className={`relative group font-bricolage text-2xl font-semibold tracking-tight transition-colors py-2 block text-center ${
+                      className={`relative group font-sans text-2xl font-semibold tracking-tight transition-colors py-2 block text-center ${
                         isActive
                           ? "text-[var(--accent)]"
                           : "text-[var(--text-primary)] hover:text-[var(--accent)]"
@@ -297,7 +297,6 @@ export function Navbar() {
                     >
                       {link.label}
 
-                      {/* Active dot indicator */}
                       {isActive && (
                         <span className="absolute -left-3 top-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full bg-[var(--accent)]" />
                       )}

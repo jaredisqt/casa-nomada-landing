@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { SecondaryPageShell } from "@/components/layout/SecondaryPageShell";
 import { Magnetic } from "@/components/motion/Magnetic";
 import { RollingLabel } from "@/components/motion/RollingLabel";
+import { BrandMark } from "@/components/ui/BrandMark";
 
 export default function NotFound() {
   return (
@@ -18,12 +18,15 @@ export default function NotFound() {
         </div>
 
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-3xl text-center relative z-10">
-          <span className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-[0.25em] text-[var(--accent)] mb-4">
-            Error 404 · Coordenada no encontrada
-          </span>
+          <div className="inline-flex items-center gap-2.5 text-xs font-mono uppercase tracking-[0.25em] text-[var(--accent)] mb-5">
+            <BrandMark variant="isotipo-star" decorative className="w-4 h-4" />
+            <span>Error 404</span>
+          </div>
           <h1 className="font-bricolage font-extrabold text-4xl sm:text-6xl lg:text-7xl tracking-tight text-[var(--text-primary)] leading-[0.95] mb-5">
             Esta ruta cambió de{" "}
-            <span className="italic font-light text-[var(--accent)]">rumbo.</span>
+            <span className="font-awesome-serif italic font-normal text-[var(--accent)]">
+              rumbo.
+            </span>
           </h1>
           <p className="text-base sm:text-lg text-[var(--text-secondary)] max-w-lg mx-auto mb-10 leading-relaxed">
             La página que buscas no existe o fue movida, pero nuestras historias de marca siguen
@@ -36,17 +39,15 @@ export default function NotFound() {
                 href="/"
                 className="inline-flex items-center gap-2.5 bg-[var(--accent)] text-white px-7 py-3.5 rounded-full text-sm font-semibold hover:brightness-110 transition-[filter]"
               >
-                <ArrowLeft className="w-4 h-4" aria-hidden="true" />
                 <RollingLabel>Volver al inicio</RollingLabel>
               </Link>
             </Magnetic>
 
             <Link
               href="/clientes"
-              className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full text-sm font-semibold text-[var(--text-primary)] border border-[var(--border)] bg-white/80 hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors"
+              className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full text-sm font-semibold text-[var(--text-primary)] border border-[var(--border)] bg-white hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors"
             >
               Ver portafolio
-              <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
             </Link>
           </div>
         </div>

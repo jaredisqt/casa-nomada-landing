@@ -52,7 +52,7 @@ export function CursorFollower() {
     <m.div
       data-cursor-follower
       aria-hidden="true"
-      className="pointer-events-none fixed left-0 top-0 z-[1002] flex h-24 w-24 items-center justify-center rounded-full bg-[var(--text-primary)] text-[var(--bg-primary)] text-xs font-semibold uppercase tracking-[0.15em]"
+      className="pointer-events-none fixed left-0 top-0 z-[1002] flex h-24 w-24 items-center justify-center rounded-full px-1.5 text-center leading-tight bg-[var(--text-primary)] text-[var(--bg-primary)] text-xs font-semibold uppercase tracking-[0.15em]"
       style={{ x: reduce ? x : sx, y: reduce ? y : sy, translateX: "-50%", translateY: "-50%" }}
       initial={false}
       animate={{ scale: label ? 1 : 0, opacity: label ? 1 : 0 }}

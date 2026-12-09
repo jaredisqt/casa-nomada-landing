@@ -34,7 +34,7 @@ export interface FlagshipCase {
   year: string;
   categoryLabel: string;
   categories: Exclude<PortfolioCategory, "todos">[];
-  logo: string;
+  logo?: string;
   mediaType: "video" | "image";
   mediaSrc: string;
   gallery: CaseGalleryItem[];
@@ -168,7 +168,7 @@ export const FLAGSHIP_CASES: FlagshipCase[] = [
       {
         badge: "High Reach & Growth",
         headline:
-          "Creamos desde cero la comunidad de Madan, logrando que la viralidad se convierta en ventas reales.",
+          "Creamos desde cero la comunidad de Madan, logrando que la viralidad se convierta en ventas.",
         metrics: [
           { value: "+5M", label: "Visualizaciones" },
           { value: "+15K", label: "Nuevos seguidores" },
@@ -237,7 +237,7 @@ export const FLAGSHIP_CASES: FlagshipCase[] = [
     index: "04",
     name: "7:Quince",
     sector: "Hospitalidad, Cultura & Experiencia",
-    location: "Monterrey · Villahermosa",
+    location: "Monterrey y Villahermosa",
     year: "2025",
     categoryLabel: "Contenido & Campañas de Ads",
     categories: ["contenido", "ads", "branding"],
@@ -277,7 +277,7 @@ export const FLAGSHIP_CASES: FlagshipCase[] = [
       {
         badge: "Community Building & IRL",
         headline:
-          "Fomentamos la comunidad digital de 7:Quince y creamos Sundaze para llevar la cultura de marca al mundo real.",
+          "Fomentamos la comunidad digital de 7:Quince y creamos Sundaze para llevar la cultura de marca a eventos presenciales.",
         metrics: [
           { value: "+300", label: "Asistentes en 3 ediciones" },
           { value: "Sold Out", label: "Convocatoria orgánica + Ads" },
