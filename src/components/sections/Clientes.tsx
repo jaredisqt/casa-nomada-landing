@@ -23,7 +23,6 @@ import {
   openCaseDialog,
 } from "@/components/sections/clientes/CaseDetailDialog";
 import { Magnetic } from "@/components/motion/Magnetic";
-import { TiltCard } from "@/components/motion/TiltCard";
 import { usePrefersReducedMotion } from "@/components/motion/usePrefersReducedMotion";
 import LazyVideo from "@/components/ui/LazyVideo";
 import { Pausa } from "@/components/ui/Pausa";
@@ -226,49 +225,33 @@ export default function Clientes() {
                 style={{ viewTransitionName: `archive-${project.id}` }}
                 className="portfolio-vt-card"
               >
-                <TiltCard
-                  max={6}
-                  className="h-full rounded-2xl lg:rounded-3xl bg-[var(--bg-card)] border border-[var(--border)] overflow-hidden shadow-sm hover:shadow-xl hover:border-[var(--accent)]/35 transition-all duration-300"
+<button
+                  type="button"
+                  onClick={() => handleArchiveClick(project)}
+                  data-cursor="Ver caso"
+                  className="w-full flex flex-col gap-4 text-left group cursor-pointer rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)]"
                 >
-                  <button
-                    type="button"
-                    onClick={() => handleArchiveClick(project)}
-                    data-cursor="Ver caso"
-                    className="w-full h-full flex flex-col text-left group cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--accent)]"
-                  >
-                    <div className="relative w-full aspect-[4/5] min-h-[280px] bg-[var(--bg-secondary)] overflow-hidden">
-                      {project.mediaType === "video" ? (
-                        <LazyVideo
-                          src={project.mediaSrc}
-                          aria-label={`Vista previa de ${project.title}`}
-                          className="absolute inset-0 w-full h-full transition-transform duration-700 group-hover:scale-105"
-                        />
-                      ) : (
-                        <Image
-                          src={project.mediaSrc}
-                          alt={project.title}
-                          fill
-                          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                          className="object-cover transition-transform duration-700 group-hover:scale-105"
-                        />
-                      )}
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-transparent opacity-80 group-hover:opacity-100 transition-opacity" />
-
-
-                    </div>
-
-                    <div className="p-5 flex-1 flex flex-col justify-between gap-3">
-                      <div>
-                        <p className="text-xs text-[var(--text-muted)] mb-1">
-                          {project.client}, {project.year}
-                        </p>
-                        <h3 className="font-bricolage font-bold text-lg text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors">
-                          {project.title}
-                        </h3>
-                      </div>
-                    </div>
-                  </button>
-                </TiltCard>
+                  <div className="relative w-full aspect-[4/5] rounded-2xl lg:rounded-3xl bg-[var(--bg-secondary)] overflow-hidden">
+                    {project.mediaType === "video" ? (
+                      <LazyVideo
+                        src={project.mediaSrc}
+                        aria-label={`Vista previa de ${project.title}`}
+                        className="absolute inset-0 w-full h-full transition-transform duration-700 group-hover:scale-105"
+                      />
+                    ) : (
+                      <Image
+                        src={project.mediaSrc}
+                        alt={project.title}
+                        fill
+                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                        className="object-cover transition-transform duration-700 group-hover:scale-105"
+                      />
+                    )}
+                  </div>
+                  <h3 className="font-bricolage font-semibold text-base sm:text-lg leading-snug tracking-tight text-[var(--text-primary)]">
+                    {project.title}
+                  </h3>
+                </button>
               </div>
             ))}
           </div>

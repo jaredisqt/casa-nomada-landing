@@ -3,7 +3,6 @@
 import { ViewTransition, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import type { FlagshipCase } from "@/data/cases";
-import { CountUp } from "@/components/motion/CountUp";
 import LazyVideo from "@/components/ui/LazyVideo";
 
 /**
@@ -42,8 +41,6 @@ export default function CasesPanels({
     <div className="cases-panels">
       {cases.map((biz) => {
         const active = biz.id === activeId;
-        const metrics = biz.phases.flatMap((phase) => phase.metrics ?? []).slice(0, 2);
-
         return (
           <article
             key={biz.id}
@@ -81,21 +78,7 @@ export default function CasesPanels({
 
             <div className="case-panel-head">
               <h3 className="case-panel-name font-bricolage">{biz.name}</h3>
-              <p className="case-panel-loc">{biz.location}</p>
             </div>
-
-            {metrics.length > 0 && (
-              <dl className="case-panel-metrics">
-                {metrics.map((metric) => (
-                  <div key={metric.label}>
-                    <dt>{metric.label}</dt>
-                    <dd className="font-bricolage">
-                      <CountUp value={metric.value} className="tabular-nums" />
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            )}
 
             <button
               type="button"
