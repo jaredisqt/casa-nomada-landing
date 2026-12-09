@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, useEffect, type ComponentPropsWithoutRef } from "react";
+import { usePrefersReducedMotion } from "@/components/motion/usePrefersReducedMotion";
 
 interface LazyVideoProps extends Omit<ComponentPropsWithoutRef<"video">, "src"> {
   src: string;
@@ -12,14 +13,16 @@ interface LazyVideoProps extends Omit<ComponentPropsWithoutRef<"video">, "src"> 
 export default function LazyVideo({
   src,
   poster,
-  threshold = 0.1,
+  threshold = 0.05,
   rootMargin = "200px 0px",
   className,
   ...videoProps
 }: LazyVideoProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
-  const [isInView, setIsInView] = useState(false);
+  const reduce = usePrefersReducedMotion();
+  const [hasEntered, setHasEntered] = useState(false);
+  const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
     const el = containerRef.current;
@@ -27,12 +30,11 @@ export default function LazyVideo({
 
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) {
-          setIsInView(true);
-          observer.unobserve(el);
-        }
+        const visible = entry.isIntersecting;
+        setIsVisible(visible);
+        if (visible) setHasEntered(true);
       },
-      { threshold, rootMargin }
+      { threshold, rootMargin },
     );
 
     observer.observe(el);
@@ -40,14 +42,18 @@ export default function LazyVideo({
   }, [threshold, rootMargin]);
 
   useEffect(() => {
-    if (isInView && videoRef.current) {
-      videoRef.current.play().catch(() => {});
+    const video = videoRef.current;
+    if (!video) return;
+    if (isVisible && !reduce) {
+      video.play().catch(() => {});
+    } else if (!video.paused) {
+      video.pause();
     }
-  }, [isInView]);
+  }, [isVisible, hasEntered, reduce]);
 
   return (
     <div ref={containerRef} className={className}>
-      {isInView ? (
+      {hasEntered ? (
         <video
           ref={videoRef}
           src={src}
@@ -55,13 +61,22 @@ export default function LazyVideo({
           loop
           muted
           playsInline
+          preload="metadata"
           className="w-full h-full object-cover"
           {...videoProps}
         />
       ) : (
         <div
           className="w-full h-full bg-[var(--bg-secondary)]"
-          style={poster ? { backgroundImage: `url(${poster})`, backgroundSize: "cover", backgroundPosition: "center" } : undefined}
+          style={
+            poster
+              ? {
+                  backgroundImage: `url(${poster})`,
+                  backgroundSize: "cover",
+                  backgroundPosition: "center",
+                }
+              : undefined
+          }
         />
       )}
     </div>

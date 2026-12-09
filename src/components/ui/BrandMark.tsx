@@ -18,36 +18,36 @@ export const BRAND_ASSETS: Record<BrandMarkVariant, BrandAssetSpec> = {
   /** Logotipo principal apilado: CASA / NOMADA */
   logotipo: {
     src: "/cn-isotipos/CN_Logotipo 8 (1).png",
-    width: 5700,
-    height: 2618,
+    width: 1000,
+    height: 459,
     defaultAlt: "Casa Nómada",
   },
   /** Logotipo horizontal compacto: C. NOMADA */
   vlogotipo: {
     src: "/cn-isotipos/CN_VLogotipo 6.png",
-    width: 5700,
-    height: 2618,
+    width: 600,
+    height: 276,
     defaultAlt: "Casa Nómada",
   },
   /** Isotipo estrella radial de 5 N (cuadrado) */
   "isotipo-star": {
     src: "/cn-isotipos/CN_V2Isotipo 6.png",
-    width: 2517,
-    height: 2618,
+    width: 256,
+    height: 266,
     defaultAlt: "Isotipo Casa Nómada",
   },
   /** Isotipo conector horizontal: C ——— N */
   "isotipo-connector": {
     src: "/cn-isotipos/CN_Isotipo 8 (1).png",
-    width: 5700,
-    height: 2618,
+    width: 600,
+    height: 276,
     defaultAlt: "C — N",
   },
   /** Isotipo monograma compacto: C.N. */
   "isotipo-compact": {
     src: "/cn-isotipos/CN_VIsotipo 6.png",
-    width: 5700,
-    height: 2618,
+    width: 400,
+    height: 184,
     defaultAlt: "C.N.",
   },
 };

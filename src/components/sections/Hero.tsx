@@ -318,9 +318,21 @@ function WordClip({ src }: { src: string }) {
     video.defaultMuted = true;
     video.setAttribute("muted", "");
 
+    let inView = true;
     const tryPlay = () => {
-      video.play().catch(() => {});
+      if (inView) video.play().catch(() => {});
     };
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        inView = entry.isIntersecting;
+        if (inView) tryPlay();
+        else if (!video.paused) video.pause();
+      },
+      { rootMargin: "120px 0px" },
+    );
+    observer.observe(video);
+
     tryPlay();
 
     const events = ["touchstart", "pointerdown", "scroll"] as const;
@@ -333,6 +345,7 @@ function WordClip({ src }: { src: string }) {
     events.forEach((e) => window.addEventListener(e, retry, { passive: true }));
     video.addEventListener("playing", onPlaying);
     return () => {
+      observer.disconnect();
       cleanup();
       video.removeEventListener("playing", onPlaying);
     };
@@ -346,7 +359,7 @@ function WordClip({ src }: { src: string }) {
       loop
       muted
       playsInline
-      preload="auto"
+      preload="metadata"
       className="hero-word-video absolute inset-0 w-full h-full object-cover"
     />
   );
@@ -377,7 +390,7 @@ function HeroReelVideo({ reduce }: { reduce: boolean }) {
   return (
     <video
       ref={ref}
-      src="/work-media/work-8.mp4"
+      src="/work-media/work-8-preview.mp4"
       poster="/work-media/work-8.png"
       aria-label="Showreel de proyectos de Casa Nómada"
       loop

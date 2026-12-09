@@ -110,17 +110,6 @@ export function Navbar() {
     };
   }, [isOpen]);
 
-  // Dynamically set theme-color meta tag matching official cream #E5E2DC
-  useEffect(() => {
-    let meta = document.querySelector('meta[name="theme-color"]') as HTMLMetaElement | null;
-    if (!meta) {
-      meta = document.createElement("meta");
-      meta.name = "theme-color";
-      document.head.appendChild(meta);
-    }
-    meta.content = "#E5E2DC";
-  }, [isOpen, isScrolled]);
-
   // Scroll to top on route change (preserve hash deep-links like /clientes#7quince)
   useEffect(() => {
     if (!window.location.hash) {
@@ -171,11 +160,12 @@ export function Navbar() {
           mx-3 sm:mx-4 md:mx-auto mt-3 sm:mt-4
           md:max-w-3xl lg:max-w-4xl
           rounded-[22px]
-          transition-all duration-300 ease-out
+          backdrop-blur-lg
+          transition-[background-color,border-color,box-shadow] duration-300 ease-out
           ${
             isScrolled || isOpen
-              ? "bg-[#FFFFFF]/82 backdrop-blur-xl shadow-lg shadow-black/[0.06] border border-[#CECECE]/70"
-              : "bg-[#FFFFFF]/60 backdrop-blur-md shadow-md shadow-black/[0.03] border border-[#CECECE]/50"
+              ? "bg-[#FFFFFF]/84 shadow-lg shadow-black/[0.06] border border-[#CECECE]/70"
+              : "bg-[#FFFFFF]/62 shadow-md shadow-black/[0.03] border border-[#CECECE]/50"
           }
         `}
       >

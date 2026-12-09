@@ -93,45 +93,6 @@ body,
   --font-awesome-tall: var(--font-awesome-tall-var), var(--font-awesome-serif-var), Georgia, serif;
   --color-accent: #02524F;
   --color-accent-light: rgba(2, 82, 79, 0.09);
-  --animate-scroll: scroll 35s linear infinite;
-  --animate-fade-in-up: fade-in-up 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  --animate-fade-in: fade-in 0.6s ease-out forwards;
-  --animate-marquee: marquee 40s linear infinite;
-}
-
-/* ─── Keyframes ─── */
-@keyframes scroll {
-  0% { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
-}
-
-@keyframes fade-in-up {
-  0% { opacity: 0; transform: translateY(24px); }
-  100% { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes fade-in {
-  0% { opacity: 0; }
-  100% { opacity: 1; }
-}
-
-@keyframes marquee {
-  0% { transform: translateX(0); }
-  100% { transform: translateX(-100%); }
-}
-
-@keyframes subtle-float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-8px); }
-}
-
-@keyframes grain-shift {
-  0%, 100% { transform: translate(0, 0); }
-  10% { transform: translate(-2%, -2%); }
-  30% { transform: translate(1%, -1%); }
-  50% { transform: translate(-1%, 2%); }
-  70% { transform: translate(2%, 1%); }
-  90% { transform: translate(-2%, 1%); }
 }
 
 /* ─── Base ─── */
@@ -251,21 +212,6 @@ body {
       animation: clip-reveal linear both;
       animation-timeline: view();
       animation-range: entry 0% cover 45%;
-    }
-  }
-}
-
-/* Texto que entra deslizándose desde la derecha (sin fundido) */
-@media (prefers-reduced-motion: no-preference) {
-  @supports ((animation-timeline: view()) and (animation-range: entry)) {
-    @keyframes slide-in-x {
-      from { transform: translateX(12%); }
-    }
-
-    .slide-in-x {
-      animation: slide-in-x linear both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 40%;
     }
   }
 }
@@ -506,30 +452,6 @@ body {
   white-space: nowrap !important;
 }
 
-/* Selector pills con checkbox/radio nativos */
-.choice-pill-input {
-  position: absolute;
-  clip-path: inset(50%);
-  overflow: hidden;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
-  border: 0;
-  white-space: nowrap;
-}
-
-.choice-pill-input:focus-visible + .choice-pill-label {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
-}
-
-.choice-pill-input:checked + .choice-pill-label {
-  background-color: var(--accent);
-  border-color: var(--accent);
-  color: #FFFFFF;
-}
-
 /* ─── Validación diferida tras interacción (:user-invalid guide) ─── */
 .form-control-editorial {
   font: inherit;
@@ -703,19 +625,6 @@ body {
   position: absolute;
   inset: auto 0.75rem 0.35rem;
   border-block-end: 2.5px solid var(--accent);
-}
-
-/* SVG stroke draw para ornamentos editoriales */
-@keyframes editorial-stroke-draw {
-  to { stroke-dashoffset: 0; }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .svg-editorial-draw {
-    stroke-dasharray: 1;
-    stroke-dashoffset: 1;
-    animation: editorial-stroke-draw 2s cubic-bezier(0.16, 1, 0.3, 1) 0.25s forwards;
-  }
 }
 
 /* ─── Servicios: hero portada tipográfica ───

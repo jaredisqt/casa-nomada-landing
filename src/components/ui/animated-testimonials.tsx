@@ -1,26 +1,47 @@
-"use client"
+"use client";
 
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { Separator } from "@/components/ui/separator"
-import { Quote } from "lucide-react"
-import { m } from "framer-motion"
-import { useEffect, useState } from "react"
+import { Quote } from "lucide-react";
+import { m } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
+import { usePrefersReducedMotion } from "@/components/motion/usePrefersReducedMotion";
 
 export interface Testimonial {
-  id: number | string
-  name: string
-  role: string
-  company: string
-  content: string
-  avatar: string
+  id: number | string;
+  name: string;
+  role: string;
+  company: string;
+  content: string;
+  avatar: string;
 }
 
 export interface AnimatedTestimonialsProps {
-  title?: string
-  subtitle?: string
-  testimonials?: Testimonial[]
-  autoRotateInterval?: number
-  className?: string
+  title?: string;
+  subtitle?: string;
+  testimonials?: Testimonial[];
+  autoRotateInterval?: number;
+  className?: string;
+}
+
+function TestimonialAvatar({ src, name }: { src: string; name: string }) {
+  const [failed, setFailed] = useState(false);
+
+  return (
+    <span className="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[var(--border)] bg-[var(--bg-secondary)] text-sm font-semibold text-[var(--text-secondary)]">
+      {!failed ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={src}
+          alt={name}
+          loading="lazy"
+          decoding="async"
+          onError={() => setFailed(true)}
+          className="h-full w-full object-cover"
+        />
+      ) : (
+        name.charAt(0)
+      )}
+    </span>
+  );
 }
 
 export function AnimatedTestimonials({
@@ -30,25 +51,43 @@ export function AnimatedTestimonials({
   autoRotateInterval = 6000,
   className,
 }: AnimatedTestimonialsProps) {
-  const [activeIndex, setActiveIndex] = useState(0)
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [inView, setInView] = useState(false);
+  const sectionRef = useRef<HTMLElement>(null);
+  const reduce = usePrefersReducedMotion();
 
-  // Auto rotate testimonials
   useEffect(() => {
-    if (autoRotateInterval <= 0 || testimonials.length <= 1) return
+    const el = sectionRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting),
+      { rootMargin: "100px 0px" },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
-    const interval = setInterval(() => {
-      setActiveIndex((current) => (current + 1) % testimonials.length)
-    }, autoRotateInterval)
+  // Auto-rotar solo cuando la sección es visible y sin reduced motion
+  useEffect(() => {
+    if (!inView || reduce || autoRotateInterval <= 0 || testimonials.length <= 1) return;
 
-    return () => clearInterval(interval)
-  }, [autoRotateInterval, testimonials.length])
+    const interval = window.setInterval(() => {
+      setActiveIndex((current) => (current + 1) % testimonials.length);
+    }, autoRotateInterval);
+
+    return () => window.clearInterval(interval);
+  }, [inView, reduce, autoRotateInterval, testimonials.length]);
 
   if (testimonials.length === 0) {
-    return null
+    return null;
   }
 
   return (
-    <section id="testimonials" className={`py-28 lg:py-32 overflow-hidden bg-transparent ${className || ""}`}>
+    <section
+      ref={sectionRef}
+      id="testimonials"
+      className={`py-28 lg:py-32 overflow-hidden bg-transparent ${className || ""}`}
+    >
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl">
         <div className="grid grid-cols-1 gap-16 w-full lg:grid-cols-2 lg:gap-24">
           {/* Left side: Heading and navigation */}
@@ -62,8 +101,9 @@ export function AnimatedTestimonials({
                 {testimonials.map((_, index) => (
                   <button
                     key={index}
+                    type="button"
                     onClick={() => setActiveIndex(index)}
-                    className={`h-2.5 rounded-full transition-all duration-300 ${
+                    className={`h-2.5 rounded-full transition-[width,background-color] duration-300 ${
                       activeIndex === index ? "w-10 bg-[var(--accent)]" : "w-2.5 bg-[var(--border)]"
                     }`}
                     aria-label={`View testimonial ${index + 1}`}
@@ -94,13 +134,10 @@ export function AnimatedTestimonials({
                     <blockquote className="relative z-10 font-awesome-serif text-xl font-normal leading-relaxed text-[var(--text-secondary)] group-hover:text-[var(--text-primary)] transition-colors">&ldquo;{testimonial.content}&rdquo;</blockquote>
                   </div>
 
-                  <Separator className="my-4 bg-[var(--border)]" />
+                  <hr className="my-4 border-0 h-px w-full bg-[var(--border)]" />
 
                   <div className="flex items-center gap-4">
-                    <Avatar className="h-12 w-12 border border-[var(--border)]">
-                      <AvatarImage src={testimonial.avatar} alt={testimonial.name} />
-                      <AvatarFallback className="text-[var(--text-secondary)] bg-[var(--bg-secondary)]">{testimonial.name.charAt(0)}</AvatarFallback>
-                    </Avatar>
+                    <TestimonialAvatar src={testimonial.avatar} name={testimonial.name} />
                     <div>
                       <h3 className="font-bricolage font-bold text-[var(--text-primary)] transition-colors">{testimonial.name}</h3>
                       <p className="text-sm text-[var(--text-muted)] group-hover:text-[var(--text-secondary)] transition-colors">
@@ -111,11 +148,9 @@ export function AnimatedTestimonials({
                 </div>
               </m.div>
             ))}
-
           </div>
         </div>
-
       </div>
     </section>
-  )
+  );
 }

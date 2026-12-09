@@ -37,7 +37,7 @@ export function CursorFollower() {
 
     // Última posición conocida del puntero; null si salió de la ventana.
     let last: { x: number; y: number } | null = null;
-    let frame = 0;
+    let scrollTimer = 0;
 
     const labelAt = (px: number, py: number) => {
       const target = document.elementFromPoint(px, py)?.closest<HTMLElement>("[data-cursor]");
@@ -52,14 +52,14 @@ export function CursorFollower() {
       setLabel(target?.dataset.cursor ?? null);
     };
 
-    // Al hacer scroll el contenido se mueve bajo un puntero quieto y no hay
-    // pointermove: se vuelve a mirar qué hay bajo la última posición.
+    // Al hacer scroll el contenido se mueve bajo un puntero quieto; espaciar
+    // el hit-test evita forzar layout/style sync en cada frame de scroll.
     const handleScroll = () => {
-      if (!last || frame) return;
-      frame = requestAnimationFrame(() => {
-        frame = 0;
+      if (!last || scrollTimer) return;
+      scrollTimer = window.setTimeout(() => {
+        scrollTimer = 0;
         if (last) labelAt(last.x, last.y);
-      });
+      }, 120);
     };
 
     const handleLeave = () => {
@@ -71,7 +71,7 @@ export function CursorFollower() {
     window.addEventListener("scroll", handleScroll, { passive: true, capture: true });
     document.documentElement.addEventListener("pointerleave", handleLeave);
     return () => {
-      cancelAnimationFrame(frame);
+      window.clearTimeout(scrollTimer);
       window.removeEventListener("pointermove", handleMove);
       window.removeEventListener("scroll", handleScroll, { capture: true });
       document.documentElement.removeEventListener("pointerleave", handleLeave);

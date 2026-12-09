@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { VelocityMarquee } from "@/components/motion/VelocityMarquee";
-import { COLLABORATORS } from "@/components/sections/home/CollaboratorsSlider";
+import { COLLABORATORS } from "@/data/collaborators";
 import { BrandMark } from "@/components/ui/BrandMark";
 
 const SERVICE_WORDS = [

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import {
   m,
   useAnimationFrame,
@@ -27,7 +27,8 @@ interface VelocityMarqueeProps {
 
 /**
  * Marquee infinito: avanza solo y acelera / invierte dirección según la
- * velocidad del scroll. Dos copias idénticas; la segunda es aria-hidden.
+ * velocidad del scroll. Se pausa automáticamente fuera del viewport para no
+ * consumir CPU/GPU durante el resto del recorrido.
  */
 export function VelocityMarquee({
   children,
@@ -36,6 +37,8 @@ export function VelocityMarquee({
   className,
 }: VelocityMarqueeProps) {
   const reduce = usePrefersReducedMotion();
+  const containerRef = useRef<HTMLDivElement>(null);
+  const inViewRef = useRef(true);
   const baseX = useMotionValue(0);
   const { scrollY } = useScroll();
   const scrollVelocity = useVelocity(scrollY);
@@ -44,8 +47,21 @@ export function VelocityMarquee({
   const x = useTransform(baseX, (v) => `${wrap(-50, 0, v)}%`);
   const direction = useRef(1);
 
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el || reduce) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        inViewRef.current = entry.isIntersecting;
+      },
+      { rootMargin: "150px 0px" },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [reduce]);
+
   useAnimationFrame((_, delta) => {
-    if (reduce || paused) return;
+    if (reduce || paused || !inViewRef.current) return;
     let moveBy = direction.current * baseVelocity * (delta / 1000);
     const factor = velocityFactor.get();
     if (factor < 0) direction.current = -1;
@@ -63,7 +79,7 @@ export function VelocityMarquee({
   }
 
   return (
-    <div className={`overflow-clip ${className ?? ""}`}>
+    <div ref={containerRef} className={`overflow-clip ${className ?? ""}`}>
       <m.div data-marquee-track className="flex w-max flex-nowrap" style={{ x }}>
         <div className="flex shrink-0 items-center">{children}</div>
         <div className="flex shrink-0 items-center" aria-hidden="true">

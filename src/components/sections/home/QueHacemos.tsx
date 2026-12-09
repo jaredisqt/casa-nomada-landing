@@ -79,7 +79,6 @@ export default function QueHacemos() {
           </div>
           <Link
             href="/servicios"
-            prefetch={false}
             className="text-sm font-semibold text-[var(--accent)] underline decoration-[var(--accent)]/30 underline-offset-4 hover:decoration-[var(--accent)] transition-[text-decoration-color] duration-300"
           >
             Ver todos los servicios
@@ -157,7 +156,6 @@ function StackCard({
           </div>
           <Link
             href="/servicios"
-            prefetch={false}
             className="w-fit text-sm font-semibold text-[var(--accent)] underline decoration-[var(--accent)]/30 underline-offset-4 hover:decoration-[var(--accent)] transition-[text-decoration-color] duration-300"
           >
             Conocer más

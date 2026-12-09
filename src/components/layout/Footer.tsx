@@ -71,7 +71,7 @@ export function Footer() {
     <footer className="w-full border-t border-[var(--border)] mt-0 bg-[var(--bg-primary)]">
       {/* Monumental Official Brand Wordmark: CN_Logotipo 8 (1) */}
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl pt-12 lg:pt-16 pb-10 flex flex-col sm:flex-row sm:items-end justify-between gap-6">
-        <Link href="/" prefetch={false} aria-label="Casa Nómada — Volver al inicio" className="inline-block">
+        <Link href="/" aria-label="Casa Nómada — Volver al inicio" className="inline-block">
           <BrandMark
             variant="logotipo"
             alt="Logotipo oficial Casa Nómada"
@@ -111,7 +111,6 @@ export function Footer() {
                 <li key={link.label}>
                   <Link
                     href={link.href}
-                    prefetch={false}
                     className="text-sm transition-colors text-[var(--text-secondary)] hover:text-[var(--accent)]"
                   >
                     {link.label}

@@ -43,8 +43,6 @@ export function usePointerParallax(ref: RefObject<HTMLElement | null>) {
       write({
         "--px": px.toFixed(3),
         "--py": py.toFixed(3),
-        "--mx": `${Math.round(x - rect.left)}px`,
-        "--my": `${Math.round(y - rect.top)}px`,
       });
     };
 

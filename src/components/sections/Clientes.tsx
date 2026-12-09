@@ -17,7 +17,7 @@ import {
   type FlagshipCase,
   type PortfolioCategory,
 } from "@/data/cases";
-import { COLLABORATORS } from "@/components/sections/home/CollaboratorsSlider";
+import { COLLABORATORS } from "@/data/collaborators";
 import {
   CaseDetailDialog,
   openCaseDialog,

@@ -131,7 +131,6 @@ export default function CasosPreview() {
             </div>
             <Link
               href="/clientes"
-              prefetch={false}
               className="text-sm font-semibold text-[var(--accent)] underline decoration-[var(--accent)]/30 underline-offset-4 hover:decoration-[var(--accent)] transition-[text-decoration-color] duration-300"
             >
               Ver todos los proyectos
@@ -156,7 +155,6 @@ export default function CasosPreview() {
               >
                 <Link
                   href={`/clientes#${study.id}`}
-                  prefetch={false}
                   data-cursor="Ver caso"
                   className="group block"
                 >

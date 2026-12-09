@@ -14,13 +14,28 @@ export default function ClientesHero() {
   const stripRef = useRef<HTMLDivElement>(null);
   const reduce = usePrefersReducedMotion();
 
-  // Con movimiento reducido los videos se quedan quietos en su primer cuadro.
+  // Con movimiento reducido o fuera de vista los videos se pausan.
   useEffect(() => {
-    const videos = stripRef.current?.querySelectorAll("video") ?? [];
-    videos.forEach((video) => {
-      if (reduce) video.pause();
-      else video.play().catch(() => {});
-    });
+    const strip = stripRef.current;
+    if (!strip) return;
+    const videos = Array.from(strip.querySelectorAll("video"));
+    if (reduce) {
+      videos.forEach((video) => video.pause());
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        videos.forEach((video) => {
+          if (entry.isIntersecting) video.play().catch(() => {});
+          else if (!video.paused) video.pause();
+        });
+      },
+      { rootMargin: "120px 0px" },
+    );
+
+    observer.observe(strip);
+    return () => observer.disconnect();
   }, [reduce]);
 
   return (
