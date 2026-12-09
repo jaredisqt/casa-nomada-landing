@@ -292,20 +292,63 @@ function VideoWord({ reduce }: { reduce: boolean }) {
               {reduce ? (
                 <Image src={clip.still} alt="" fill sizes="34vw" className="object-cover" />
               ) : (
-                <video
-                  src={clip.video}
-                  autoPlay
-                  loop
-                  muted
-                  playsInline
-                  className="hero-word-video absolute inset-0 w-full h-full object-cover"
-                />
+                <WordClip src={clip.video} />
               )}
             </div>
           ))}
         </div>
       </div>
     </m.div>
+  );
+}
+
+/**
+ * Video dentro de las letras. En móvil, autoPlay no basta: React no escribe el
+ * atributo `muted` en el HTML y iOS solo reproduce solo lo que nace silenciado.
+ * Se silencia a mano, se llama a play() y, si el navegador lo bloquea (p. ej.
+ * modo de bajo consumo), se reintenta con el primer toque o scroll.
+ */
+function WordClip({ src }: { src: string }) {
+  const ref = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    const video = ref.current;
+    if (!video) return;
+    video.muted = true;
+    video.defaultMuted = true;
+    video.setAttribute("muted", "");
+
+    const tryPlay = () => {
+      video.play().catch(() => {});
+    };
+    tryPlay();
+
+    const events = ["touchstart", "pointerdown", "scroll"] as const;
+    const retry = () => {
+      if (!video.paused) return cleanup();
+      tryPlay();
+    };
+    const cleanup = () => events.forEach((e) => window.removeEventListener(e, retry));
+    const onPlaying = () => cleanup();
+    events.forEach((e) => window.addEventListener(e, retry, { passive: true }));
+    video.addEventListener("playing", onPlaying);
+    return () => {
+      cleanup();
+      video.removeEventListener("playing", onPlaying);
+    };
+  }, []);
+
+  return (
+    <video
+      ref={ref}
+      src={src}
+      autoPlay
+      loop
+      muted
+      playsInline
+      preload="auto"
+      className="hero-word-video absolute inset-0 w-full h-full object-cover"
+    />
   );
 }
 
